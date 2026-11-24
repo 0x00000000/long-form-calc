@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Controls } from  "../components/Controls";
 import { Drawer } from "../components/Drawer";
 
-import Calculator from "@/models/calculator";
+import { Calculator } from "@/models/calculator";
 
 const styles = StyleSheet.create({
   container: {
@@ -16,20 +16,32 @@ const styles = StyleSheet.create({
   },
 });
 
+const calculator = new Calculator();
+
 export default function Index() {
   const [operand1, setOperand1] = useState("");
   const [operand2, setOperand2] = useState("");
   const [operator, setOperator] = useState("");
   const [lines, setLines] = useState<string[]>([]);
 
-  const calculate = () => {
-    console.log("calculate");
-    const calculator = new Calculator(operand1, operand2, operator);
+  const onOperatorChange = (text: string) => {
+    setOperator(text);
+    calculator.init(operand1, operand2, text);
     setLines(calculator.getLines());
   }
 
-  const nextStep = () => {
-    console.log("nextStep");
+  const showNextStep = () => {
+    if (! calculator.isLastStep()) {
+      calculator.nextStep();
+      setLines(calculator.getLines());
+    }
+  }
+
+  const showResult = () => {
+    if (! calculator.isLastStep()) {
+      calculator.lastStep();
+      setLines(calculator.getLines());
+    }
   }
 
   return (
@@ -42,14 +54,14 @@ export default function Index() {
         operand2Label="Operand 2"
         onOperand2Change={setOperand2}
         operator={operator}
-        onOperatorChange={setOperator}
-        calculateTitle="Calculate"
-        onCalculate={calculate}
+        onOperatorChange={onOperatorChange}
+        onShowNextStep={showNextStep}
+        onShowResult={showResult}
       />
 
       <Drawer
         lines={lines}
-        onPress={nextStep}
+        onPress={showNextStep}
       />
     </SafeAreaView>
   );

@@ -10,8 +10,8 @@ type Props = {
     onOperand2Change: (value: string) => void;
     operator: string;
     onOperatorChange: (value: string) => void;
-    calculateTitle: string;
-    onCalculate: () => void;
+    onShowNextStep: () => void;
+    onShowResult: () => void;
 };
 
 const styles = StyleSheet.create({
@@ -41,27 +41,43 @@ export function Controls({
     onOperand2Change,
     operator,
     onOperatorChange,
-    calculateTitle,
-    onCalculate,
+    onShowNextStep,
+    onShowResult,
 }: Props) {
   return <View style={styles.container}>
         <View style={styles.box}>
-          <Text style={styles.mono} className={styles.text}>{operand1Label}</Text>
+          <Text style={styles.mono}>{operand1Label}</Text>
         </View>
         <View style={styles.box}>
-          <TextInput style={[styles.mono, styles.input]} value={operand1} onChangeText={onOperand1Change}></TextInput>
+          <TextInput
+            style={[styles.mono, styles.input]}
+            value={operand1}
+            onChangeText={onOperand1Change}
+            inputMode="numeric"
+          />
         </View>
         <View style={styles.box}>
           <Text style={styles.mono}>{operand2Label}</Text>
         </View>
         <View style={styles.box}>
-          <TextInput style={[styles.mono, styles.input]} value={operand2} onChangeText={onOperand2Change}></TextInput>
+          <TextInput
+            style={[styles.mono, styles.input]}
+            value={operand2}
+            onChangeText={onOperand2Change}
+             inputMode="numeric"
+          />
         </View>
         <View style={styles.box}>
           <Button title="+" onPress={() => onOperatorChange("+")}></Button>
         </View>
         <View style={styles.box}>
-          <Button title={calculateTitle} onPress={onCalculate}></Button>
+          <Button title="-" onPress={() => onOperatorChange("-")}></Button>
+        </View>
+        <View style={styles.box}>
+          <Button title="Show next step" onPress={() => onShowNextStep()}></Button>
+        </View>
+        <View style={styles.box}>
+          <Button title="Show result" onPress={() => onShowResult()}></Button>
         </View>
     </View>;
 }

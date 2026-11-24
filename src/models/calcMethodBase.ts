@@ -1,26 +1,69 @@
-abstract class CalcMethodBase {
-  private symbolLine = "-";
-  private symbolEmpty = " ";
+export abstract class CalcMethodBase {
+  protected readonly symbolLine = "-";
+  protected readonly symbolEmpty = " ";
 
-  constructor(operands: string[]) {}
+  protected linesForStep: string[][] = [];
 
-  abstract getLines(): string[];
+  private operands: number[] = [];
+  private currentStep: number = 0;
 
-  protected getSymbolLine(): string {
-    return this.symbolLine;
+  constructor(operands: string[]) {
+    this.operands = operands.map((line) => Math.abs(parseInt(line)) || 0);
   }
 
-  protected getSymbolEmpty(): string {
-    return this.symbolEmpty;
+  public getLines(): string[] {
+    return this.linesForStep[this.currentStep] || [];
   }
 
-  protected formatLines(lines: string[]): string[] {
+  public resetStep(): void {
+    this.currentStep = 0;
+  }
+
+  public nextStep(): void {
+    if (this.currentStep < this.getLastStep()) {
+      this.currentStep++;
+    }
+  }
+
+  public lastStep(): void {
+    this.currentStep = this.getLastStep();
+  }
+
+  public isLastStep(): boolean {
+    return this.currentStep === this.getLastStep();
+  }
+
+  protected getLastStep(): number {
+    return this.linesForStep.length
+      ? this.linesForStep.length - 1
+      : 0;
+  }
+
+  protected getOperand(index: number): number {
+    return this.operands[index] || 0;
+  }
+
+  protected getOperandsCount(): number {
+    return this.operands.length;
+  }
+
+  protected resetLinesForStep(): void {
+    this.linesForStep = [];
+  }
+
+  protected setLinesForStep(step: number, lines: string[]): void {
+    this.linesForStep[step] = lines;
+  }
+
+  protected getShiftedRightLine(line: string, length: number): string {
+    const prefixLength = length - line.length;
+    return this.symbolEmpty.repeat(prefixLength) + line;
+  }
+
+  protected getShiftedRightLines(lines: string[]): string[] {
     const maxLength: number = this.getMaxLength(lines);
     return lines.map(
-      (line: string) => {
-        const prefixLength = maxLength - line.length;
-        return this.getSymbolEmpty().repeat(prefixLength) + line;
-      }
+      (line: string) => this.getShiftedRightLine(line, maxLength)
     );    
   }
 
@@ -30,6 +73,21 @@ abstract class CalcMethodBase {
       0
     );
   }
-}
 
-export default CalcMethodBase;
+  protected getSeparateLine(length: number): string {
+    return this.symbolLine.repeat(length)
+  }
+
+  protected getDigitsCount(num: number): number {
+    if (num === 0)
+      return 1;
+
+    let count = Math.floor(Math.log10(Math.abs(num))) + 1;
+
+    if (num < 0) {
+      count++;
+    }
+    return count;
+  }
+
+}

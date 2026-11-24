@@ -6,7 +6,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-Expo SDK 58 app (React Native 0.88, React 19.3, TypeScript strict) that has just been reset from the `create-expo-app` template. `src/app/` contains only a bare root `Stack` layout and a placeholder `index.tsx`. The template's starter code was moved to `example/` by `reset-project`. That folder is gitignored and is reference material only. Don't import from it.
+Expo SDK 58 app (React Native 0.88, React 19.3, TypeScript strict): a calculator that shows long-form (column) arithmetic step by step.
+
+- `src/app/`: a root `Stack` layout and a single `index.tsx` screen.
+- `src/components/`: UI (`Controls`, `Drawer`).
+- `src/models/`: the calculation logic, kept free of UI.
+  - `Calculator` picks a `CalcMethod*` class based on the operator.
+  - `CalcMethodBase` holds the operands, the step navigation and the line formatting.
+  - `CalcMethodAddition` and `CalcMethodSubtraction`, which extends addition, build the lines shown at each step.
+  - `CalcMethodEmpty` handles unknown operators.
+
+The template's starter code was moved to `example/` by `reset-project`. That folder is gitignored and is reference material only. Don't import from it.
 
 ## Commands
 
@@ -19,9 +29,11 @@ npm run ios              # expo run:ios
 npm run web              # expo start --web
 npx expo lint            # lint (no ESLint config yet; the first run scaffolds one)
 npx tsc --noEmit         # typecheck
+npm test                 # run unit tests (Jest)
+npx jest __tests__/models/calculator-test.ts  # run a single test file
 ```
 
-- No test runner is configured yet. Adding Jest means following https://docs.expo.dev/develop/unit-testing/.
+- **Tests:** Jest with the `jest-expo` preset (config in `package.json`, per https://docs.expo.dev/develop/unit-testing/). Tests live in `__tests__/`, mirroring `src/` (e.g. `__tests__/models/` for `src/models/`), and must use the `-test.ts` suffix. Import code under test via the `@/` alias. Only logic in `src/models/` is unit-tested; UI is not.
 - The `reset-project` script in `package.json` points at `./scripts/reset-project.js`, which no longer exists (it is now in `example/scripts/`). Don't run it.
 
 ## Configuration notes

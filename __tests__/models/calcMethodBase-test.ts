@@ -28,6 +28,12 @@ class TestCalcMethod extends CalcMethodBase {
   digitsCount(num: number) {
     return this.getDigitsCount(num);
   }
+  digit(num: number, position: number) {
+    return this.getDigit(num, position);
+  }
+  digitWith0(num: number, position: number) {
+    return this.getDigitWith0(num, position);
+  }
   reset() {
     this.resetLinesForStep();
   }
@@ -152,6 +158,58 @@ describe("CalcMethodBase", () => {
       [-100, 4],
     ])("counts characters of %i as %i", (num, expected) => {
       expect(method.digitsCount(num)).toBe(expected);
+    });
+  });
+
+  describe("digit helpers", () => {
+    const method = new TestCalcMethod([]);
+
+    it.each([
+      [2345, 0, 5],
+      [2345, 1, 4],
+      [2345, 2, 3],
+      [2345, 3, 2],
+      [7, 0, 7],
+      [0, 0, 0],
+      [1005, 1, 0],
+      [1005, 2, 0],
+    ])("getDigit(%i, %i) is %i", (num, position, expected) => {
+      expect(method.digit(num, position)).toBe(expected);
+    });
+
+    it("returns 0 for positions past the last digit", () => {
+      expect(method.digit(2345, 4)).toBe(0);
+      expect(method.digit(7, 10)).toBe(0);
+    });
+
+    it("ignores the sign of negative numbers", () => {
+      expect(method.digit(-2345, 0)).toBe(5);
+      expect(method.digit(-2345, 3)).toBe(2);
+      expect(method.digit(-2345, 4)).toBe(0);
+    });
+
+    it.each([
+      [2345, 0, 5],
+      [2345, 1, 40],
+      [2345, 2, 300],
+      [2345, 3, 2000],
+      [34, 0, 4],
+      [34, 1, 30],
+      [1005, 1, 0],
+      [0, 0, 0],
+      [2345, 4, 0],
+      [-2345, 2, 300],
+    ])("getDigitWith0(%i, %i) is %i", (num, position, expected) => {
+      expect(method.digitWith0(num, position)).toBe(expected);
+    });
+
+    it("splits a number into place values that sum back to it", () => {
+      const num = 908172;
+      let sum = 0;
+      for (let position = 0; position < 6; position++) {
+        sum += method.digitWith0(num, position);
+      }
+      expect(sum).toBe(num);
     });
   });
 });

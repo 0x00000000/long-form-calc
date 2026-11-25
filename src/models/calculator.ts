@@ -2,6 +2,7 @@ import { CalcMethod } from "./calcMethod";
 import { CalcMethodEmpty } from "./calcMethodEmpty";
 import { CalcMethodAddition } from "./calcMethodAddition";
 import { CalcMethodSubtraction } from "./calcMethodSubtraction";
+import { CalcMethodMultiplication } from "./calcMethodMultiplication";
 
 export class Calculator {
   private calcMethod: CalcMethod | null = null;
@@ -45,6 +46,9 @@ console.log("init", this.calcMethod);
         break;
       case "-":
         calcMethod = new CalcMethodSubtraction([this.operand1, this.operand2]);
+        break;
+      case "*":
+        calcMethod = new CalcMethodMultiplication([this.operand1, this.operand2]);
         break;
       default:
         calcMethod = new CalcMethodEmpty([this.operand1, this.operand2]);

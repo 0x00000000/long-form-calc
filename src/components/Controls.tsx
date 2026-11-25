@@ -30,6 +30,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 3,
   },
+  row: {
+    flexDirection: "row",
+  },
+  button: {
+    flex: 1,
+  },
 });
 
 export function Controls({
@@ -67,17 +73,24 @@ export function Controls({
              inputMode="numeric"
           />
         </View>
-        <View style={styles.box}>
-          <Button title="+" onPress={() => onOperatorChange("+")}></Button>
+        <View style={styles.row}>
+          <View style={[styles.box, styles.button]}>
+            <Button title="+" onPress={() => onOperatorChange("+")}></Button>
+          </View>
+          <View style={[styles.box, styles.button]}>
+            <Button title="-" onPress={() => onOperatorChange("-")}></Button>
+          </View>
+          <View style={[styles.box, styles.button]}>
+            <Button title="*" onPress={() => onOperatorChange("*")}></Button>
+          </View>
         </View>
-        <View style={styles.box}>
-          <Button title="-" onPress={() => onOperatorChange("-")}></Button>
-        </View>
-        <View style={styles.box}>
-          <Button title="Show next step" onPress={() => onShowNextStep()}></Button>
-        </View>
-        <View style={styles.box}>
-          <Button title="Show result" onPress={() => onShowResult()}></Button>
+        <View style={styles.row}>
+          <View style={[styles.box, styles.button]}>
+            <Button title="Show next step" onPress={() => onShowNextStep()}></Button>
+          </View>
+          <View style={[styles.box, styles.button]}>
+            <Button title="Show result" onPress={() => onShowResult()}></Button>
+          </View>
         </View>
     </View>;
 }

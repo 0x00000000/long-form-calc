@@ -36,9 +36,17 @@ describe("Calculator", () => {
     expect(calculator.getLines()).toEqual(["50", "-8", "--", "42"]);
   });
 
-  it("returns no lines for an unknown operator", () => {
+  it("uses multiplication for '*'", () => {
     const calculator = new Calculator();
     calculator.init("6", "7", "*");
+    expect(calculator.getLines()).toEqual(["  6", " *7", "---", "   "]);
+    calculator.lastStep();
+    expect(calculator.getLines()).toEqual(["  6", " *7", "---", " 42", "---", " 42"]);
+  });
+
+  it("returns no lines for an unknown operator", () => {
+    const calculator = new Calculator();
+    calculator.init("6", "7", "/");
     expect(calculator.getLines()).toEqual([]);
     expect(calculator.isLastStep()).toBe(true);
   });

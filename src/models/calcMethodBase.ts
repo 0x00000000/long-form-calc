@@ -92,4 +92,18 @@ export abstract class CalcMethodBase implements CalcMethod {
     return count;
   }
 
+  protected getFirstDigits(num: number, count: number) {
+    return num.toString().slice(-1 * count);
+  }
+
+  // The digit at position, counted from the right, f.e. getDigitWith0(2345, 1) = 4
+  protected getDigit(num: number, position: number): number {
+    return Math.floor(Math.abs(num) / (10 ** position)) % 10;
+  }
+
+  // The digit at `position` with its place value, f.e. getDigitWith0(2345, 1) = 40
+  protected getDigitWith0(num: number, position: number): number {
+    return this.getDigit(num, position) * (10 ** position);
+  }
+
 }

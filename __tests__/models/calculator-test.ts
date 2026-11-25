@@ -1,19 +1,10 @@
 import { Calculator } from "@/models/calculator";
 
 describe("Calculator", () => {
-  // Calculator.init logs the selected method; keep test output clean.
-  beforeEach(() => {
-    jest.spyOn(console, "log").mockImplementation(() => {});
-  });
-
-  afterEach(() => {
-    jest.restoreAllMocks();
-  });
-
   it("returns no lines before init", () => {
     const calculator = new Calculator();
     expect(calculator.getLines()).toEqual([]);
-    expect(calculator.isLastStep()).toBe(false);
+    expect(calculator.isLastStep()).toBe(true);
     expect(() => {
       calculator.nextStep();
       calculator.lastStep();
@@ -24,7 +15,7 @@ describe("Calculator", () => {
   it("uses addition for '+'", () => {
     const calculator = new Calculator();
     calculator.init("12", "345", "+");
-    expect(calculator.getLines()).toEqual(["  12", "+345", "----", "    "]);
+    expect(calculator.getLines()).toEqual(["  12", "+345", "----"]);
     calculator.lastStep();
     expect(calculator.getLines()).toEqual(["  12", "+345", "----", " 357"]);
   });
@@ -39,9 +30,9 @@ describe("Calculator", () => {
   it("uses multiplication for '*'", () => {
     const calculator = new Calculator();
     calculator.init("6", "7", "*");
-    expect(calculator.getLines()).toEqual(["  6", " *7", "---", "   "]);
+    expect(calculator.getLines()).toEqual(["  6", " *7", "---"]);
     calculator.lastStep();
-    expect(calculator.getLines()).toEqual(["  6", " *7", "---", " 42", "---", " 42"]);
+    expect(calculator.getLines()).toEqual(["  6", " *7", "---", " 42"]);
   });
 
   it("returns no lines for an unknown operator", () => {
@@ -63,7 +54,7 @@ describe("Calculator", () => {
     expect(calculator.isLastStep()).toBe(true);
 
     calculator.resetStep();
-    expect(calculator.getLines()[3]).toBe("    ");
+    expect(calculator.getLines()).toEqual(["  12", "+345", "----"]);
     expect(calculator.isLastStep()).toBe(false);
   });
 
@@ -73,6 +64,6 @@ describe("Calculator", () => {
     calculator.lastStep();
 
     calculator.init("9", "4", "-");
-    expect(calculator.getLines()).toEqual([" 9", "-4", "--", "  "]);
+    expect(calculator.getLines()).toEqual([" 9", "-4", "--"]);
   });
 });

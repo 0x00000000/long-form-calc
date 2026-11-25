@@ -27,9 +27,9 @@ export function Drawer({
     lines,
     onPress,
 }: Props) {
-  const [loaded, error] = useFonts({ RobotoMono_400Regular, RobotoMono_700Bold });
+  useFonts({ RobotoMono_400Regular, RobotoMono_700Bold });
 
-return <ScrollView style={styles.container}>
+  return <ScrollView style={styles.container}>
     <View style={styles.wrapper}>
       {lines.map((line, index) => (
         <Text key={index} style={styles.mono}>{line}</Text>

@@ -15,7 +15,7 @@ describe("CalcMethodSubtraction", () => {
   it("reveals the difference one digit per step, right to left", () => {
     const method = new CalcMethodSubtraction(["50", "8"]);
     expect(collectSteps(method)).toEqual([
-      ["50", "-8", "--", "  "],
+      ["50", "-8", "--"],
       ["50", "-8", "--", " 2"],
       ["50", "-8", "--", "42"],
     ]);
@@ -24,7 +24,7 @@ describe("CalcMethodSubtraction", () => {
   it("shows the minus sign as the final step of a negative result", () => {
     const method = new CalcMethodSubtraction(["3", "8"]);
     expect(collectSteps(method)).toEqual([
-      [" 3", "-8", "--", "  "],
+      [" 3", "-8", "--"],
       [" 3", "-8", "--", " 5"],
       [" 3", "-8", "--", "-5"],
     ]);
@@ -39,7 +39,7 @@ describe("CalcMethodSubtraction", () => {
   it("handles a zero result", () => {
     const method = new CalcMethodSubtraction(["25", "25"]);
     expect(collectSteps(method)).toEqual([
-      [" 25", "-25", "---", "   "],
+      [" 25", "-25", "---"],
       [" 25", "-25", "---", "  0"],
     ]);
   });

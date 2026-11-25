@@ -5,7 +5,7 @@ import { CalcMethodSubtraction } from "./calcMethodSubtraction";
 import { CalcMethodMultiplication } from "./calcMethodMultiplication";
 
 export class Calculator {
-  private calcMethod: CalcMethod | null = null;
+  private calcMethod: CalcMethod = new CalcMethodEmpty([]);
   private operand1: string = "";
   private operand2: string = "";
   private operator: string = "";
@@ -15,27 +15,26 @@ export class Calculator {
     this.operand2 = operand2;
     this.operator = operator;
     this.calcMethod = this.getCalcMethod();
-console.log("init", this.calcMethod);
   }
 
   public getLines(): string[] {
-    return this.calcMethod?.getLines() || [];
+    return this.calcMethod.getLines();
   }
 
   public resetStep(): void {
-    this.calcMethod?.resetStep();
+    this.calcMethod.resetStep();
   }
 
   public nextStep(): void {
-    this.calcMethod?.nextStep();
+    this.calcMethod.nextStep();
   }
 
   public lastStep(): void {
-    this.calcMethod?.lastStep();
+    this.calcMethod.lastStep();
   }
 
   public isLastStep(): boolean {
-    return this.calcMethod?.isLastStep() || false;
+    return this.calcMethod.isLastStep();
   }
 
   private getCalcMethod() {

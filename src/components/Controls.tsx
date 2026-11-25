@@ -1,5 +1,4 @@
-import { View, ScrollView, Text, TextInput, Button, StyleSheet } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { View, Text, TextInput, Button, StyleSheet } from "react-native";
 
 type Props = {
     operand1Label: string;
@@ -13,6 +12,10 @@ type Props = {
     onShowNextStep: () => void;
     onShowResult: () => void;
 };
+
+// Two 7-digit factors give at most a 14-digit product, which stays below
+// Number.MAX_SAFE_INTEGER (about 9 * 10^15), so every result is exact.
+const MAX_OPERAND_LENGTH = 7;
 
 const styles = StyleSheet.create({
   container: {
@@ -60,6 +63,7 @@ export function Controls({
             value={operand1}
             onChangeText={onOperand1Change}
             inputMode="numeric"
+            maxLength={MAX_OPERAND_LENGTH}
           />
         </View>
         <View style={styles.box}>
@@ -70,7 +74,8 @@ export function Controls({
             style={[styles.mono, styles.input]}
             value={operand2}
             onChangeText={onOperand2Change}
-             inputMode="numeric"
+            inputMode="numeric"
+            maxLength={MAX_OPERAND_LENGTH}
           />
         </View>
         <View style={styles.row}>

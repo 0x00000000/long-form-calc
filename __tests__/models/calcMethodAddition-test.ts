@@ -15,7 +15,7 @@ describe("CalcMethodAddition", () => {
   it("reveals the result one digit per step, right to left", () => {
     const method = new CalcMethodAddition(["12", "345"]);
     expect(collectSteps(method)).toEqual([
-      ["  12", "+345", "----", "    "],
+      ["  12", "+345", "----"],
       ["  12", "+345", "----", "   7"],
       ["  12", "+345", "----", "  57"],
       ["  12", "+345", "----", " 357"],
@@ -25,7 +25,7 @@ describe("CalcMethodAddition", () => {
   it("widens the layout when the result is longer than the operands", () => {
     const method = new CalcMethodAddition(["99", "1"]);
     expect(collectSteps(method)).toEqual([
-      [" 99", " +1", "---", "   "],
+      [" 99", " +1", "---"],
       [" 99", " +1", "---", "  0"],
       [" 99", " +1", "---", " 00"],
       [" 99", " +1", "---", "100"],
@@ -35,7 +35,7 @@ describe("CalcMethodAddition", () => {
   it("handles zero operands", () => {
     const method = new CalcMethodAddition(["0", "0"]);
     expect(collectSteps(method)).toEqual([
-      [" 0", "+0", "--", "  "],
+      [" 0", "+0", "--"],
       [" 0", "+0", "--", " 0"],
     ]);
   });
@@ -64,7 +64,7 @@ describe("CalcMethodAddition", () => {
     const method = new CalcMethodAddition(["12", "345"]);
     method.lastStep();
     method.resetStep();
-    expect(method.getLines()).toEqual(["  12", "+345", "----", "    "]);
+    expect(method.getLines()).toEqual(["  12", "+345", "----"]);
   });
 
   it("produces no steps with fewer than two operands", () => {

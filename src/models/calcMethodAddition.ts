@@ -12,13 +12,13 @@ export class CalcMethodAddition extends CalcMethodBase {
     if (this.getOperandsCount() < 2)
       return;
 
-    let lines = this.getFirstStepLines();
+    const lines = this.getFirstStepLines();
     this.setLinesForStep(0, this.getShiftedRightLines(lines));
 
     const lastStep = this.getDigitsCount(this.getResult());
     const resultLineIndex: number = this.getOperandsCount() + 1;
     for (let step: number = 1; step <= lastStep; step++) {
-      lines[resultLineIndex] = this.getFirstDigits(this.getResult(), step);
+      lines[resultLineIndex] = this.getRightDigits(this.getResult(), step);
       this.setLinesForStep(step, this.getShiftedRightLines(lines));
     }
   }
@@ -32,14 +32,11 @@ export class CalcMethodAddition extends CalcMethodBase {
     }
     
     const maxLinesLength: number = this.getMaxLength(lines);
-    const resultLingth: number = this.getDigitsCount(this.getResult());
-    const maxLength: number = Math.max(maxLinesLength, resultLingth);
+    const resultLength: number = this.getDigitsCount(this.getResult());
+    const maxLength: number = Math.max(maxLinesLength, resultLength);
 
     const separateLineIndex: number = this.getOperandsCount();
-    const resultLineIndex: number = this.getOperandsCount() + 1;
-
     lines[separateLineIndex] = this.getSeparateLine(maxLength);
-    lines[resultLineIndex] = "";
 
     return lines;
   }

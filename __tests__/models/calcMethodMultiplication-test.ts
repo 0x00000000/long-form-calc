@@ -18,16 +18,16 @@ function finalLines(operands: string[]): string[] {
 }
 
 describe("CalcMethodMultiplication", () => {
-  it("starts with the factors and an empty result line", () => {
+  it("starts with the factors and a separator", () => {
     const method = new CalcMethodMultiplication(["12", "34"]);
-    expect(method.getLines()).toEqual(["  12", " *34", "----", "    "]);
+    expect(method.getLines()).toEqual(["  12", " *34", "----"]);
     expect(method.isLastStep()).toBe(false);
   });
 
   it("builds partial products from the rightmost digit, then adds them", () => {
     const method = new CalcMethodMultiplication(["12", "34"]);
     expect(collectSteps(method)).toEqual([
-      ["  12", " *34", "----", "    "],
+      ["  12", " *34", "----"],
       // 12 * 4 = 48
       ["  12", " *34", "----", "   8"],
       ["  12", " *34", "----", "  48"],
@@ -52,33 +52,25 @@ describe("CalcMethodMultiplication", () => {
     expect(finalLines(operands)).toEqual(expected);
   });
 
-  it("reveals a single-digit product digit by digit", () => {
+  it("shows a single-digit product once, without an addition step", () => {
     const method = new CalcMethodMultiplication(["123", "4"]);
     expect(collectSteps(method)).toEqual([
-      [" 123", "  *4", "----", "    "],
+      [" 123", "  *4", "----"],
       [" 123", "  *4", "----", "   2"],
       [" 123", "  *4", "----", "  92"],
       [" 123", "  *4", "----", " 492"],
-      [" 123", "  *4", "----", " 492", "----"],
-      [" 123", "  *4", "----", " 492", "----", "   2"],
-      [" 123", "  *4", "----", " 492", "----", "  92"],
-      [" 123", "  *4", "----", " 492", "----", " 492"],
     ]);
   });
 
   it.each([
-    [["0", "5"], ["  0", " *5", "---", "   "]],
-    [["25", "0"], [" 25", " *0", "---", "   "]],
-  ])("shows the result in one step when a factor is zero (%j)", (operands, first) => {
-    const method = new CalcMethodMultiplication(operands);
-    const steps = collectSteps(method);
-    expect(steps).toHaveLength(2);
-    expect(steps[0]).toEqual(first);
-    expect(steps[1][3].trim()).toBe("0");
+    [["0", "5"], [["  0", " *5", "---"], ["  0", " *5", "---", "  0"]]],
+    [["25", "0"], [[" 25", " *0", "---"], [" 25", " *0", "---", "  0"]]],
+  ])("shows the result in one step when a factor is zero (%j)", (operands, expected) => {
+    expect(collectSteps(new CalcMethodMultiplication(operands))).toEqual(expected);
   });
 
   it("uses absolute values and treats invalid input as 0", () => {
-    expect(finalLines(["-12", "3"])).toEqual([" 12", " *3", "---", " 36", "---", " 36"]);
+    expect(finalLines(["-12", "3"])).toEqual([" 12", " *3", "---", " 36"]);
     expect(finalLines(["abc", "7"])).toEqual(["  0", " *7", "---", "  0"]);
   });
 
@@ -94,7 +86,7 @@ describe("CalcMethodMultiplication", () => {
     const method = new CalcMethodMultiplication(["12", "34"]);
     method.lastStep();
     method.resetStep();
-    expect(method.getLines()).toEqual(["  12", " *34", "----", "    "]);
+    expect(method.getLines()).toEqual(["  12", " *34", "----"]);
   });
 
   it("produces no steps unless there are exactly two operands", () => {

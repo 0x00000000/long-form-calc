@@ -9,7 +9,7 @@ export class CalcMethodMultiplication extends CalcMethodBase {
   protected initSteps(): void {
     this.resetLinesForStep();
 
-    if (this.getOperandsCount() != 2)
+    if (this.getOperandsCount() !== 2)
       return;
 
     const lines = this.getFirstStepLines();
@@ -20,8 +20,8 @@ export class CalcMethodMultiplication extends CalcMethodBase {
       lines[resultLineIndex] = this.getResult().toString();
       this.setLinesForStep(1, this.getShiftedRightLines(lines));
     } else {
-      this.addStepsWithMultipplication(lines);
-      this.addStepsWithAddiction(lines);
+      this.addStepsWithMultiplication(lines);
+      this.addStepsWithAddition(lines);
     }
   }
 
@@ -29,23 +29,19 @@ export class CalcMethodMultiplication extends CalcMethodBase {
     const lines: string[] = [];
 
     lines[0] = this.getOperand(0).toString();
-    lines[1] = this.getPrefixSymbolMultipplication() + this.getOperand(1).toString();
+    lines[1] = this.getPrefixSymbolMultiplication() + this.getOperand(1).toString();
     
     const maxLinesLength: number = this.getMaxLength(lines);
-    const resultLingth: number = this.getDigitsCount(this.getResult());
-    const maxLength: number = Math.max(maxLinesLength, resultLingth);
-
-    const separateLineIndex: number = this.getOperandsCount();
-    const resultLineIndex: number = this.getOperandsCount() + 1;
+    const resultLength: number = this.getDigitsCount(this.getResult());
+    const maxLength: number = Math.max(maxLinesLength, resultLength);
 
     // A "+" symbol may appear at the beginning, that's why +1
-    lines[separateLineIndex] = this.getSeparateLine(maxLength + 1);
-    lines[resultLineIndex] = "";
+    lines[2] = this.getSeparateLine(maxLength + 1);
 
     return lines;
   }
 
-  protected addStepsWithMultipplication(lines: string[]): void {
+  protected addStepsWithMultiplication(lines: string[]): void {
     let currentStep: number = 1;
     let currentLine: number = this.getOperandsCount() + 1;
     const factor1: number = this.getOperand(0);
@@ -56,29 +52,34 @@ export class CalcMethodMultiplication extends CalcMethodBase {
       const result: number = factor1 * factor;
       const resultLength: number = this.getDigitsCount(result);
       for (let visibleCount: number = 1; visibleCount <= resultLength; visibleCount++) {
-        lines[currentLine] = this.getFirstDigits(result, visibleCount);
+        lines[currentLine] = this.getRightDigits(result, visibleCount);
         this.setLinesForStep(currentStep++, this.getShiftedRightLines(lines));
       }
-      if (position != 0) {
+      if (position !== 0) {
         lines[currentLine] = this.getPrefixSymbolAddition() + result.toString();
         this.setLinesForStep(currentStep++, this.getShiftedRightLines(lines));
       }
       currentLine++;
     }
-
-    const maxLength: number = this.getMaxLength(lines);
-    lines[currentLine] = this.getSeparateLine(maxLength);
-    this.setLinesForStep(currentStep++, this.getShiftedRightLines(lines));
   }
 
-  protected addStepsWithAddiction(lines: string[]): void {
+  protected addStepsWithAddition(lines: string[]): void {
+    if (this.getDigitsCount(this.getOperand(1)) === 1)
+      return; // No addition needed.
+
     let currentStep: number = this.getLastStep() + 1;
-    const resultLine: number = lines.length;
+
+    const maxLength: number = this.getMaxLength(lines);
+    const separateLine: number = lines.length;
+    lines[separateLine] = this.getSeparateLine(maxLength);
+    this.setLinesForStep(currentStep++, this.getShiftedRightLines(lines));
+
+    const resultLine: number = separateLine + 1;
     const result: number = this.getResult();
     const resultLength: number = this.getDigitsCount(result);
 
     for (let visibleCount: number = 1; visibleCount <= resultLength; visibleCount++) {
-      lines[resultLine] = this.getFirstDigits(result, visibleCount);
+      lines[resultLine] = this.getRightDigits(result, visibleCount);
       this.setLinesForStep(currentStep++, this.getShiftedRightLines(lines));
     }
   }
@@ -87,7 +88,7 @@ export class CalcMethodMultiplication extends CalcMethodBase {
     return this.getOperand(0) * this.getOperand(1);
   }
 
-  protected getPrefixSymbolMultipplication(): string {
+  protected getPrefixSymbolMultiplication(): string {
     return "*";
   }
 

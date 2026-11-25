@@ -92,11 +92,11 @@ export abstract class CalcMethodBase implements CalcMethod {
     return count;
   }
 
-  protected getFirstDigits(num: number, count: number) {
+  protected getRightDigits(num: number, count: number): string {
     return num.toString().slice(-1 * count);
   }
 
-  // The digit at position, counted from the right, f.e. getDigitWith0(2345, 1) = 4
+  // The digit at position, counted from the right, f.e. getDigit(2345, 1) = 4
   protected getDigit(num: number, position: number): number {
     return Math.floor(Math.abs(num) / (10 ** position)) % 10;
   }

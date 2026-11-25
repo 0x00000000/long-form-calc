@@ -1,4 +1,6 @@
-export abstract class CalcMethodBase {
+import { CalcMethod } from "./calcMethod";
+
+export abstract class CalcMethodBase implements CalcMethod {
   protected readonly symbolLine = "-";
   protected readonly symbolEmpty = " ";
 

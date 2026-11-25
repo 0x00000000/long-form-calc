@@ -1,7 +1,7 @@
-import { CalcMethodBase } from "@/models/calcMethodBase";
 import { CalcMethodSubtraction } from "@/models/calcMethodSubtraction";
+import { CalcMethod } from "@/models/calcMethod";
 
-function collectSteps(method: CalcMethodBase): string[][] {
+function collectSteps(method: CalcMethod): string[][] {
   method.resetStep();
   const steps = [method.getLines()];
   while (!method.isLastStep()) {

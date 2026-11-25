@@ -1,10 +1,10 @@
-import { CalcMethodBase } from "./calcMethodBase";
+import { CalcMethod } from "./calcMethod";
 import { CalcMethodEmpty } from "./calcMethodEmpty";
 import { CalcMethodAddition } from "./calcMethodAddition";
 import { CalcMethodSubtraction } from "./calcMethodSubtraction";
 
 export class Calculator {
-  private calcMethod: CalcMethodBase | null = null;
+  private calcMethod: CalcMethod | null = null;
   private operand1: string = "";
   private operand2: string = "";
   private operator: string = "";
@@ -38,7 +38,7 @@ console.log("init", this.calcMethod);
   }
 
   private getCalcMethod() {
-    let calcMethod: CalcMethodBase;
+    let calcMethod: CalcMethod;
     switch (this.operator) {
       case "+":
         calcMethod = new CalcMethodAddition([this.operand1, this.operand2]);

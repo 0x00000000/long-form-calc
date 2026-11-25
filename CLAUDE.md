@@ -11,8 +11,9 @@ Expo SDK 58 app (React Native 0.88, React 19.3, TypeScript strict): a calculator
 - `src/app/`: a root `Stack` layout and a single `index.tsx` screen.
 - `src/components/`: UI (`Controls`, `Drawer`).
 - `src/models/`: the calculation logic, kept free of UI.
-  - `Calculator` picks a `CalcMethod*` class based on the operator.
-  - `CalcMethodBase` holds the operands, the step navigation and the line formatting.
+  - `CalcMethod` (`calcMethod.ts`) is the interface every calculation method implements: `getLines`, `resetStep`, `nextStep`, `lastStep` and `isLastStep`. Code outside the `CalcMethod*` classes should depend on this interface, not on a concrete class.
+  - `Calculator` picks a `CalcMethod*` class based on the operator and holds it as a `CalcMethod`.
+  - `CalcMethodBase` implements `CalcMethod` and holds the operands, the step navigation and the line formatting.
   - `CalcMethodAddition` and `CalcMethodSubtraction`, which extends addition, build the lines shown at each step.
   - `CalcMethodEmpty` handles unknown operators.
 

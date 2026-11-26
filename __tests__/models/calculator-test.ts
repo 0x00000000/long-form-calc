@@ -37,7 +37,7 @@ describe("Calculator", () => {
 
   it("returns no lines for an unknown operator", () => {
     const calculator = new Calculator();
-    calculator.init("6", "7", "/");
+    calculator.init("6", "7", "#");
     expect(calculator.getLines()).toEqual([]);
     expect(calculator.isLastStep()).toBe(true);
   });

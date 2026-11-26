@@ -6,7 +6,7 @@ export class CalcMethodMultiplication extends CalcMethodBase {
     this.initSteps();
   }
 
-  protected initSteps(): void {
+  private initSteps(): void {
     this.resetLinesForStep();
 
     if (this.getOperandsCount() !== 2)
@@ -25,23 +25,23 @@ export class CalcMethodMultiplication extends CalcMethodBase {
     }
   }
 
-  protected getFirstStepLines(): string[] {
+  private getFirstStepLines(): string[] {
     const lines: string[] = [];
 
     lines[0] = this.getOperand(0).toString();
-    lines[1] = this.getPrefixSymbolMultiplication() + this.getOperand(1).toString();
+    lines[1] = this.getPrefixMultiplication() + this.getOperand(1).toString();
     
     const maxLinesLength: number = this.getMaxLength(lines);
     const resultLength: number = this.getDigitsCount(this.getResult());
     const maxLength: number = Math.max(maxLinesLength, resultLength);
 
-    // A "+" symbol may appear at the beginning, that's why +1
-    lines[2] = this.getSeparateLine(maxLength + 1);
+    const indentForPrefixSign = 1;
+    lines[2] = this.getSeparateLine(maxLength + indentForPrefixSign);
 
     return lines;
   }
 
-  protected addStepsWithMultiplication(lines: string[]): void {
+  private addStepsWithMultiplication(lines: string[]): void {
     let currentStep: number = 1;
     let currentLine: number = this.getOperandsCount() + 1;
     const factor1: number = this.getOperand(0);
@@ -56,14 +56,14 @@ export class CalcMethodMultiplication extends CalcMethodBase {
         this.setLinesForStep(currentStep++, this.getShiftedRightLines(lines));
       }
       if (position !== 0) {
-        lines[currentLine] = this.getPrefixSymbolAddition() + result.toString();
+        lines[currentLine] = this.getPrefixAddition() + result.toString();
         this.setLinesForStep(currentStep++, this.getShiftedRightLines(lines));
       }
       currentLine++;
     }
   }
 
-  protected addStepsWithAddition(lines: string[]): void {
+  private addStepsWithAddition(lines: string[]): void {
     if (this.getDigitsCount(this.getOperand(1)) === 1)
       return; // No addition needed.
 
@@ -84,15 +84,15 @@ export class CalcMethodMultiplication extends CalcMethodBase {
     }
   }
 
-  protected getResult(): number {
+  private getResult(): number {
     return this.getOperand(0) * this.getOperand(1);
   }
 
-  protected getPrefixSymbolMultiplication(): string {
+  private getPrefixMultiplication(): string {
     return "*";
   }
 
-  protected getPrefixSymbolAddition(): string {
+  private getPrefixAddition(): string {
     return "+";
   }
 }

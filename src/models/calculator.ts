@@ -3,6 +3,7 @@ import { CalcMethodEmpty } from "./calcMethodEmpty";
 import { CalcMethodAddition } from "./calcMethodAddition";
 import { CalcMethodSubtraction } from "./calcMethodSubtraction";
 import { CalcMethodMultiplication } from "./calcMethodMultiplication";
+import { CalcMethodDivision } from "./calcMethodDivision";
 
 export class Calculator {
   private calcMethod: CalcMethod = new CalcMethodEmpty([]);
@@ -37,6 +38,14 @@ export class Calculator {
     return this.calcMethod.isLastStep();
   }
 
+  public getProgressCurrentStep(): number {
+    return this.calcMethod.getProgressCurrentStep();
+  }
+
+  public getProgressLastStep(): number {
+    return this.calcMethod.getProgressLastStep();
+  }
+
   private getCalcMethod() {
     let calcMethod: CalcMethod;
     switch (this.operator) {
@@ -48,6 +57,9 @@ export class Calculator {
         break;
       case "*":
         calcMethod = new CalcMethodMultiplication([this.operand1, this.operand2]);
+        break;
+      case "/":
+        calcMethod = new CalcMethodDivision([this.operand1, this.operand2]);
         break;
       default:
         calcMethod = new CalcMethodEmpty([this.operand1, this.operand2]);

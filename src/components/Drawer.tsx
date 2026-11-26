@@ -13,13 +13,13 @@ const styles = StyleSheet.create({
   wrapper: {
     width: "100%",
     height: "100%",
-    padding: 10,
+    padding: 18,
     alignItems: "flex-start",
     justifyContent: "flex-start",
   },
   mono: {
      fontFamily: "RobotoMono_400Regular",
-     fontSize: 24,
+     fontSize: 20,
   },
 });
 

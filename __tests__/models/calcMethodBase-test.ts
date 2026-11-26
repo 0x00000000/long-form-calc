@@ -112,6 +112,59 @@ describe("CalcMethodBase", () => {
     });
   });
 
+  describe("progress", () => {
+    const steps = [["a"], ["b"], ["c"]];
+
+    it("reports the step count as the last step", () => {
+      expect(new TestCalcMethod([], steps).getProgressLastStep()).toBe(3);
+      expect(new TestCalcMethod([], [["a"]]).getProgressLastStep()).toBe(1);
+    });
+
+    it("counts the current step from 1", () => {
+      const method = new TestCalcMethod([], steps);
+      expect(method.getProgressCurrentStep()).toBe(1);
+      method.nextStep();
+      expect(method.getProgressCurrentStep()).toBe(2);
+      method.nextStep();
+      expect(method.getProgressCurrentStep()).toBe(3);
+    });
+
+    it("does not go past the last step", () => {
+      const method = new TestCalcMethod([], steps);
+      method.nextStep();
+      method.nextStep();
+      method.nextStep();
+      expect(method.getProgressCurrentStep()).toBe(method.getProgressLastStep());
+    });
+
+    it("follows lastStep and resetStep", () => {
+      const method = new TestCalcMethod([], steps);
+      method.lastStep();
+      expect(method.getProgressCurrentStep()).toBe(3);
+      method.resetStep();
+      expect(method.getProgressCurrentStep()).toBe(1);
+    });
+
+    it("keeps the last step unchanged while navigating", () => {
+      const method = new TestCalcMethod([], steps);
+      method.nextStep();
+      method.lastStep();
+      method.resetStep();
+      expect(method.getProgressLastStep()).toBe(3);
+    });
+
+    it("reports 0 steps when there are none", () => {
+      const method = new TestCalcMethod([]);
+      expect(method.getProgressLastStep()).toBe(0);
+    });
+
+    it("reports 0 steps after resetLinesForStep", () => {
+      const method = new TestCalcMethod([], steps);
+      method.reset();
+      expect(method.getProgressLastStep()).toBe(0);
+    });
+  });
+
   describe("formatting helpers", () => {
     const method = new TestCalcMethod([]);
 

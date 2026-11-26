@@ -35,6 +35,14 @@ export abstract class CalcMethodBase implements CalcMethod {
     return this.currentStep === this.getLastStep();
   }
 
+  public getProgressCurrentStep(): number {
+    return this.currentStep + 1;
+  }
+
+  public getProgressLastStep(): number {
+    return this.linesForStep.length;
+  }
+
   protected getLastStep(): number {
     return this.linesForStep.length
       ? this.linesForStep.length - 1

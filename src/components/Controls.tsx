@@ -1,4 +1,5 @@
-import { View, Text, TextInput, Button, StyleSheet } from "react-native";
+import { View, Text, TextInput, StyleSheet } from "react-native";
+import { ControlButton, BUTTON_COLOR, BUTTON_RADIUS } from "./ControlButton";
 
 type Props = {
     operand1Label: string;
@@ -11,11 +12,16 @@ type Props = {
     onOperatorChange: (value: string) => void;
     onShowNextStep: () => void;
     onShowResult: () => void;
+    currentStep: number;
+    lastStep: number;
 };
 
 // Two 7-digit factors give at most a 14-digit product, which stays below
 // Number.MAX_SAFE_INTEGER (about 9 * 10^15), so every result is exact.
 const MAX_OPERAND_LENGTH = 7;
+
+// Height of every element, including the box padding around it.
+const ELEMENT_HEIGHT = 48;
 
 const styles = StyleSheet.create({
   container: {
@@ -24,20 +30,40 @@ const styles = StyleSheet.create({
   },
   mono: {
      fontFamily: "RobotoMono_400Regular",
-     fontSize: 24,
+     fontSize: 20,
   },
   box: {
+    height: ELEMENT_HEIGHT,
     padding: 2,
+    justifyContent: "center",
   },
   input: {
+    flex: 1,
     borderWidth: 1,
     borderRadius: 3,
+    paddingVertical: 0,
+    paddingHorizontal: 4,
+    textAlignVertical: "center",
   },
   row: {
     flexDirection: "row",
   },
-  button: {
+  cell: {
     flex: 1,
+  },
+  // Same shape as ControlButton, but outlined on a white background.
+  progress: {
+    flex: 1,
+    borderWidth: 1,
+    borderRadius: BUTTON_RADIUS,
+    borderColor: BUTTON_COLOR,
+    backgroundColor: "white",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 4,
+  },
+  progressText: {
+    textAlign: "center",
   },
 });
 
@@ -52,6 +78,9 @@ export function Controls({
     onOperatorChange,
     onShowNextStep,
     onShowResult,
+    currentStep,
+    lastStep,
+
 }: Props) {
   return <View style={styles.container}>
         <View style={styles.box}>
@@ -79,22 +108,32 @@ export function Controls({
           />
         </View>
         <View style={styles.row}>
-          <View style={[styles.box, styles.button]}>
-            <Button title="+" onPress={() => onOperatorChange("+")}></Button>
+          <View style={[styles.box, styles.cell]}>
+            <ControlButton title="+" isActive={true} onPress={() => onOperatorChange("+")} />
           </View>
-          <View style={[styles.box, styles.button]}>
-            <Button title="-" onPress={() => onOperatorChange("-")}></Button>
+          <View style={[styles.box, styles.cell]}>
+            <ControlButton title="-" isActive={true} onPress={() => onOperatorChange("-")} />
           </View>
-          <View style={[styles.box, styles.button]}>
-            <Button title="*" onPress={() => onOperatorChange("*")}></Button>
+          <View style={[styles.box, styles.cell]}>
+            <ControlButton title="*" isActive={true} onPress={() => onOperatorChange("*")} />
+          </View>
+          <View style={[styles.box, styles.cell]}>
+            <ControlButton title="/" isActive={true} onPress={() => onOperatorChange("/")} />
           </View>
         </View>
         <View style={styles.row}>
-          <View style={[styles.box, styles.button]}>
-            <Button title="Show next step" onPress={() => onShowNextStep()}></Button>
+          <View style={[styles.box, styles.cell]}>
+            <ControlButton title="Next step" isActive={currentStep < lastStep} onPress={onShowNextStep} />
           </View>
-          <View style={[styles.box, styles.button]}>
-            <Button title="Show result" onPress={() => onShowResult()}></Button>
+          <View style={[styles.box, styles.cell]}>
+            <ControlButton title="Show result" isActive={currentStep < lastStep} onPress={onShowResult} />
+          </View>
+          <View style={[styles.box, styles.cell]}>
+            <View style={styles.progress}>
+              <Text style={[styles.mono, styles.progressText]} numberOfLines={1} adjustsFontSizeToFit>
+                {currentStep} / {lastStep}
+              </Text>
+            </View>
           </View>
         </View>
     </View>;

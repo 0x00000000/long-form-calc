@@ -10,4 +10,7 @@ export interface CalcMethod {
 
   isLastStep(): boolean;
 
+  getProgressCurrentStep(): number;
+
+  getProgressLastStep(): number;
 };

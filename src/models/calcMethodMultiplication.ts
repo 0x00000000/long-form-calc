@@ -42,7 +42,7 @@ export class CalcMethodMultiplication extends CalcMethodBase {
   }
 
   private addStepsWithMultiplication(lines: string[]): void {
-    let currentStep: number = 1;
+    let currentStep: number = this.getLastStep() + 1;
     let currentLine: number = this.getOperandsCount() + 1;
     const factor1: number = this.getOperand(0);
     const factor2: number = this.getOperand(1);

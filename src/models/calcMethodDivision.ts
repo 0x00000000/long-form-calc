@@ -20,16 +20,17 @@ export class CalcMethodDivision extends CalcMethodBase {
     } else if (this.getOperand(0) === 0) {
       this.addLastStepZero();
     } else {
-      const currentStep = this.getLastStep();
+      this.addStepsWithDivision(lines);
+    }
+  }
+
+  private addStepsWithDivision(lines: string[]) {
+      let currentStep: number = this.getLastStep() + 1;
       let line: string = this.getStatement() + this.getResult().toString();
       if (this.getResultRest()) {
         line += this.getRestString() + this.getResultRest().toString();
       }
       this.setLinesForStep(currentStep, this.getShiftedRightLines([line]));
-
-      // this.addStepsWithMultiplication(lines);
-      // this.addStepsWithAddition(lines);
-    }
   }
 
   private getStatement(): string {

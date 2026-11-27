@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { StyleSheet, View, useWindowDimensions } from "react-native";
+import { Keyboard, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Controls } from  "../components/Controls";
@@ -60,7 +60,10 @@ export default function Index() {
   const { width, height } = useWindowDimensions();
   const isWide = isHydrated && width > height && width >= WIDE_SCREEN_MIN_WIDTH;
 
+  // Every action (operator button, "Next step", "Show result", tap on Drawer)
+  // takes the focus away from the inputs, which also closes the keyboard.
   const onOperatorChange = (text: string) => {
+    Keyboard.dismiss();
     setOperator(text);
     calculator.init(operand1, operand2, text);
     setLines(calculator.getLines());
@@ -69,6 +72,7 @@ export default function Index() {
   }
 
   const showNextStep = () => {
+    Keyboard.dismiss();
     if (! calculator.isLastStep()) {
       calculator.nextStep();
       setLines(calculator.getLines());
@@ -78,6 +82,7 @@ export default function Index() {
   }
 
   const showResult = () => {
+    Keyboard.dismiss();
     if (! calculator.isLastStep()) {
       calculator.lastStep();
       setLines(calculator.getLines());

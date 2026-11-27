@@ -29,6 +29,9 @@ function digitsOnly(text: string): string {
 // Height of every element, including the box padding around it.
 const ELEMENT_HEIGHT = 48;
 
+// Space added between buttons, horizontally and between rows.
+const BUTTON_GAP = 8;
+
 const styles = StyleSheet.create({
   container: {
     width: "100%",
@@ -50,20 +53,28 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
     paddingHorizontal: 4,
     textAlignVertical: "center",
+    backgroundColor: "white",
+    // Explicit, so the text stays dark on white when the phone uses dark mode.
+    color: "black",
   },
+  // Extra space between the buttons, on top of the box padding: 12 between
+  // neighbors and above each row. The outer edges stay where they were, so
+  // Drawer still lines up with Controls.
   row: {
     flexDirection: "row",
+    gap: BUTTON_GAP,
+    marginTop: BUTTON_GAP,
   },
   cell: {
     flex: 1,
   },
-  // Same shape as ControlButton, but outlined on a white background.
+  // Same shape as ControlButton, but only outlined. No background color, so the
+  // app background shows through.
   progress: {
     flex: 1,
     borderWidth: 1,
     borderRadius: BUTTON_RADIUS,
     borderColor: BUTTON_COLOR,
-    backgroundColor: "white",
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 4,

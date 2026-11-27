@@ -1,4 +1,4 @@
-import { View, ScrollView, Text, StyleSheet } from "react-native";
+import { ScrollView, Pressable, Text, StyleSheet } from "react-native";
 import { useFonts, RobotoMono_400Regular, RobotoMono_700Bold } from "@expo-google-fonts/roboto-mono";
 import { BUTTON_COLOR, BUTTON_RADIUS } from "./ControlButton";
 
@@ -24,6 +24,9 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     justifyContent: "flex-start",
   },
+  fill: {
+    flexGrow: 1,
+  },
   mono: {
      fontFamily: "RobotoMono_400Regular",
      fontSize: 20,
@@ -39,15 +42,17 @@ export function Drawer({
 }: Props) {
   useFonts({ RobotoMono_400Regular, RobotoMono_700Bold });
 
-  return <ScrollView style={styles.container}>
-    <ScrollView horizontal>
-      <View style={styles.wrapper}>
+  // flexGrow lets the Pressable fill the whole box, so a tap anywhere in it,
+  // not only on the lines, calls onPress. A scroll gesture cancels the press.
+  return <ScrollView style={styles.container} contentContainerStyle={styles.fill}>
+    <ScrollView horizontal style={styles.fill} contentContainerStyle={styles.fill}>
+      <Pressable style={[styles.wrapper, styles.fill]} onPress={onPress}>
         {lines.map((line, index) => (
           <Text key={index} style={styles.mono} numberOfLines={1}>
             {line.replaceAll(" ", "\u00A0")}
           </Text>
         ))}
-      </View>
+      </Pressable>
     </ScrollView>
   </ScrollView>;
 }

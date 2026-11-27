@@ -20,6 +20,12 @@ type Props = {
 // Number.MAX_SAFE_INTEGER (about 9 * 10^15), so every result is exact.
 const MAX_OPERAND_LENGTH = 7;
 
+// inputMode="numeric" only picks the on-screen keyboard. A physical keyboard
+// or a paste can still enter any text, so keep the digits only.
+function digitsOnly(text: string): string {
+  return text.replace(/\D/g, "");
+}
+
 // Height of every element, including the box padding around it.
 const ELEMENT_HEIGHT = 48;
 
@@ -90,7 +96,7 @@ export function Controls({
           <TextInput
             style={[styles.mono, styles.input]}
             value={operand1}
-            onChangeText={onOperand1Change}
+            onChangeText={(text) => onOperand1Change(digitsOnly(text))}
             inputMode="numeric"
             maxLength={MAX_OPERAND_LENGTH}
           />
@@ -102,7 +108,7 @@ export function Controls({
           <TextInput
             style={[styles.mono, styles.input]}
             value={operand2}
-            onChangeText={onOperand2Change}
+            onChangeText={(text) => onOperand2Change(digitsOnly(text))}
             inputMode="numeric"
             maxLength={MAX_OPERAND_LENGTH}
           />

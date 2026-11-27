@@ -62,11 +62,11 @@ export abstract class CalcMethodBase implements CalcMethod {
   }
 
   protected setLinesForStep(step: number, lines: string[]): void {
-    this.linesForStep[step] = lines;
+    this.linesForStep[step] = lines.slice();
   }
 
-  protected getShiftedRightLine(line: string, length: number): string {
-    const prefixLength = length - line.length;
+  protected getShiftedRightLine(line: string, maxLength: number): string {
+    const prefixLength = maxLength > line.length ? maxLength - line.length : 0;
     return this.symbolEmpty.repeat(prefixLength) + line;
   }
 
@@ -84,7 +84,19 @@ export abstract class CalcMethodBase implements CalcMethod {
     );
   }
 
+  protected getWithLeftSpaces(line: string, count: number): string {
+    if (count < 0) {
+      // console.log("line:", line, "count:", count);
+      return line;
+    }
+    return this.symbolEmpty.repeat(count) + line;
+  }
+
   protected getSeparateLine(length: number): string {
+    if (length < 0) {
+      // console.log("length:", length);
+      return "";
+    }
     return this.symbolLine.repeat(length)
   }
 
@@ -100,18 +112,34 @@ export abstract class CalcMethodBase implements CalcMethod {
     return count;
   }
 
-  protected getRightDigits(num: number, count: number): string {
+  protected getRightDigitsString(num: number, count: number): string {
     return num.toString().slice(-1 * count);
   }
 
-  // The digit at position, counted from the right, f.e. getDigit(2345, 1) = 4
-  protected getDigit(num: number, position: number): number {
+  protected getLeftDigitsString(num: number, count: number): string {
+    return num.toString().slice(0, count);
+  }
+
+  // The digit at position, counted from the right, f.e. getRightDigit(2345, 1) = 4
+  protected getRightDigit(num: number, position: number): number {
+    if (position < 0)
+      return 0;
+
     return Math.floor(Math.abs(num) / (10 ** position)) % 10;
   }
 
-  // The digit at `position` with its place value, f.e. getDigitWith0(2345, 1) = 40
-  protected getDigitWith0(num: number, position: number): number {
-    return this.getDigit(num, position) * (10 ** position);
+  // The digit at `position` with its place value, f.e. getRightDigitWith0(2345, 1) = 40
+  protected getRightDigitWith0(num: number, position: number): number {
+    return this.getRightDigit(num, position) * (10 ** position);
+  }
+
+  // The digit at position, counted from the right, f.e. getRightDigit(2345, 1) = 4
+  protected getLeftDigit(num: number, position: number): number {
+    const digitsCount: number = this.getDigitsCount(Math.abs(num));
+    if (position < 0 || position >= digitsCount)
+      return 0;
+
+    return this.getRightDigit(num, digitsCount - 1 - position);
   }
 
 }

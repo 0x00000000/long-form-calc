@@ -1,6 +1,8 @@
 import { CalcMethodBase } from "./calcMethodBase";
 
 export class CalcMethodDivision extends CalcMethodBase {
+  private signOffset: number = 1;
+
   constructor(operands: string[]) {
     super(operands);
     this.initSteps();
@@ -12,46 +14,151 @@ export class CalcMethodDivision extends CalcMethodBase {
     if (this.getOperandsCount() !== 2)
       return;
 
-    const lines = this.getFirstStepLines();
-    this.setLinesForStep(0, this.getShiftedRightLines(lines));
+    this.setLinesForStep(0, [this.getStatement()]);
 
     if (this.getOperand(1) === 0) {
       this.addLastStepByZero();
-    } else if (this.getOperand(0) === 0) {
-      this.addLastStepZero();
+    } else if (this.getOperand(1) > this.getOperand(0)) {
+      this.addLastStepDivisorTooBig();
     } else {
-      this.addStepsWithDivision(lines);
+      this.addStepsWithDivision();
     }
   }
 
-  private addStepsWithDivision(lines: string[]) {
+  private addStepsWithDivision() {
       let currentStep: number = this.getLastStep() + 1;
-      let line: string = this.getStatement() + this.getResult().toString();
-      if (this.getResultRest()) {
-        line += this.getRestString() + this.getResultRest().toString();
-      }
-      this.setLinesForStep(currentStep, this.getShiftedRightLines([line]));
+      let currentLine: number = 1;
+
+      let dividend: number = this.getOperand(0);
+      let divisor: number = this.getOperand(1);
+      const result: number = this.getResult();
+      let lines: string[] = [];
+      let line: string;
+
+      let showRest: boolean = false;
+
+      let subtrahend: number;
+      let difference: number;
+      let differenceLeftSpaces: number;
+      let resultOffset: number = 0;
+      
+      let minuend: number = this.getMinuend(dividend, divisor, 0, 0);
+      let dividendOffset: number = this.getDigitsCount(minuend);
+
+      const maxRepeatsCount: number = 20;
+      let repeatsCount: number = 0;
+      do {
+        // Show the next number in result
+        lines[0] = this.getTopLine(resultOffset, showRest);
+        this.setLinesForStep(currentStep++, lines);
+
+        // Show substragend
+        subtrahend = this.getLeftDigit(result, resultOffset) * divisor;
+        line = this.getPrefixSubtraction() + subtrahend.toString();
+        line = this.getWithLeftSpaces(
+          line,
+          dividendOffset - this.getDigitsCount(subtrahend)
+        );
+        lines[currentLine++] = line;
+        this.setLinesForStep(currentStep++, lines);
+
+        // Show difference
+        difference = minuend - subtrahend;
+        differenceLeftSpaces = dividendOffset - this.getDigitsCount(difference) + this.signOffset;
+        line = this.getWithLeftSpaces(
+          difference.toString(),
+          differenceLeftSpaces
+        );
+        lines[currentLine] = line;
+        this.setLinesForStep(currentStep++, lines);
+
+        if (dividendOffset < this.getDigitsCount(dividend)) { // Show the next number near difference
+          minuend = this.getMinuend(dividend, divisor, difference, dividendOffset);
+          if (difference !== 0) {
+            dividendOffset += this.getDigitsCount(minuend) - this.getDigitsCount(difference);
+          } else {
+            dividendOffset += this.getDigitsCount(minuend);
+            differenceLeftSpaces++;
+          }
+          line = this.getWithLeftSpaces(
+            minuend.toString(),
+            differenceLeftSpaces
+          );
+          lines[currentLine] = line;
+          this.setLinesForStep(currentStep++, lines);
+        } else { // Inc dividendOffset, this is the last loop
+          dividendOffset++;
+          if (this.getResultRest() !== 0) { // Show rest
+          showRest = true;
+          lines[0] = this.getTopLine(resultOffset, showRest);
+          this.setLinesForStep(currentStep++, lines);
+          }
+        }
+
+        currentLine++; // Go to the next line
+        resultOffset++; // Show the next number from result
+      } while (dividendOffset <= this.getDigitsCount(dividend) && ++repeatsCount < maxRepeatsCount);
+
+      
+  }
+
+  private getMinuend(
+    dividend: number,
+    divisor: number,
+    prevMinuend: number,
+    dividendOffset: number
+  ): number {
+    if (divisor > dividend)
+      return dividend;
+
+    let minuend: number = prevMinuend;
+    const dividendLength: number = this.getDigitsCount(dividend);
+    let digit: number;
+    let localOffset: number = 0;
+    while (minuend < divisor && dividendOffset + localOffset < dividendLength) {
+      digit = this.getLeftDigit(dividend, dividendOffset + localOffset);
+      minuend = minuend * 10 + digit;
+      localOffset++;
+    }
+
+    return minuend;
   }
 
   private getStatement(): string {
-    return this.getOperand(0) + this.getDivisionOperator()
-      + this.getOperand(1) + this.getEqualityOperator();
+    const line: string = this.getWithLeftSpaces(
+      this.getOperand(0) + this.getDivisionOperator()
+      + this.getOperand(1) + this.getEqualityOperator(),
+      this.signOffset
+    );
+    return line;
   }
 
-  private getFirstStepLines(): string[] {
-    return [this.getStatement()];
+  private getTopLine(resultOffset: number = 0, showRest: boolean = false): string {
+    let line: string = this.getStatement();
+    const visibleResultLength: number = resultOffset + 1;
+    if (visibleResultLength) {
+      line += this.getLeftDigitsString(this.getResult(), visibleResultLength).toString();
+    }
+    if (showRest) {
+      const resultRest: number = this.getResultRest();
+      if (resultRest !== 0) {
+        line += this.getRestString() + resultRest.toString();
+      }
+    }
+    return line;
   }
 
   private addLastStepByZero(): void {
     const currentStep = this.getLastStep();
     const lines: string[] = [this.getStatement() + this.getInfinityString()];
-    this.setLinesForStep(currentStep, this.getShiftedRightLines(lines));
+    this.setLinesForStep(currentStep, lines);
   }
 
-  private addLastStepZero(): void {
+  private addLastStepDivisorTooBig(): void {
     const currentStep = this.getLastStep();
-    const lines: string[] = [this.getStatement() + this.getResult().toString()];
-    this.setLinesForStep(currentStep, this.getShiftedRightLines(lines));
+    const resultOffset: number = this.getDigitsCount(this.getResult()) - 1;
+    const lines: string[] = [this.getTopLine(resultOffset, true)];
+    this.setLinesForStep(currentStep, lines);
   }
 
   private getEqualityOperator(): string {

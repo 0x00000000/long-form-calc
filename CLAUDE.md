@@ -9,13 +9,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Expo SDK 58 app (React Native 0.88, React 19.3, TypeScript strict): a calculator that shows long-form (column) arithmetic step by step.
 
 - `src/app/`: a root `Stack` layout and a single `index.tsx` screen.
-- `src/components/`: UI (`Controls`, `Drawer`).
+  - The screen is adaptive: in landscape and at least `WIDE_SCREEN_MIN_WIDTH` (600 dp, not pixels) wide, `Controls` is on the left and `Drawer` on the right. Otherwise, and always in portrait, `Drawer` is below `Controls`. The spacing around `Drawer` depends on the layout, so it lives in `index.tsx`, not in `Drawer`.
+- `src/components/`: UI.
+  - `Controls`: operand inputs, operator buttons, "Next step" / "Show result" and the progress box. Every element is `ELEMENT_HEIGHT` tall.
+  - `ControlButton`: the app's button, built on `Pressable` (the core `Button` can't be sized or styled). `isActive={false}` makes it gray and disables it. It exports `BUTTON_COLOR` and `BUTTON_RADIUS`, which the progress box and `Drawer` border also use, so change the look there.
+  - `Drawer`: shows the lines of the current step in a bordered box that scrolls both ways. Lines never wrap.
+- `src/hooks/`: `useIsHydrated` is `false` during server rendering and web hydration, `true` after (and always on native).
 - `src/models/`: the calculation logic, kept free of UI.
-  - `CalcMethod` (`calcMethod.ts`) is the interface every calculation method implements: `getLines`, `resetStep`, `nextStep`, `lastStep` and `isLastStep`. Code outside the `CalcMethod*` classes should depend on this interface, not on a concrete class.
-  - `Calculator` picks a `CalcMethod*` class based on the operator and holds it as a `CalcMethod`.
-  - `CalcMethodBase` implements `CalcMethod` and holds the operands, the step navigation and the line formatting.
-  - `CalcMethodAddition` and `CalcMethodSubtraction`, which extends addition, build the lines shown at each step.
+  - `CalcMethod` (`calcMethod.ts`) is the interface every calculation method implements: `getLines`, `resetStep`, `nextStep`, `lastStep`, `isLastStep`, `getProgressCurrentStep` (1-based) and `getProgressLastStep` (the step count). Code outside the `CalcMethod*` classes should depend on this interface, not on a concrete class.
+  - `Calculator` picks a `CalcMethod*` class based on the operator (`+ - * /`) and holds it as a `CalcMethod`.
+  - `CalcMethodBase` implements `CalcMethod` and holds the operands, the step navigation and the line and digit helpers. `getRightDigit*` count positions from the right, `getLeftDigit*` from the left.
+  - `CalcMethodAddition`, `CalcMethodSubtraction` (which extends addition) and `CalcMethodMultiplication` build the lines shown at each step.
+  - `CalcMethodDivision` is work in progress and has no tests yet.
   - `CalcMethodEmpty` handles unknown operators.
+- **Spaces in lines:** the models pad lines with plain spaces (`symbolEmpty = " "`), and the tests expect plain spaces. `Drawer` turns them into non-breaking spaces (` `) when rendering, because web collapses leading spaces in single-line text. Don't put `&nbsp;` or ` ` in the models.
 
 The template's starter code was moved to `example/` by `reset-project`. That folder is gitignored and is reference material only. Don't import from it.
 
@@ -28,7 +35,7 @@ npm start                # expo start (dev server)
 npm run android          # expo run:android (local native build, regenerates android/)
 npm run ios              # expo run:ios
 npm run web              # expo start --web
-npx expo lint            # lint (no ESLint config yet; the first run scaffolds one)
+npx expo lint            # lint (config in eslint.config.js)
 npx tsc --noEmit         # typecheck
 npm test                 # run unit tests (Jest)
 npx jest __tests__/models/calculator-test.ts  # run a single test file
@@ -44,5 +51,5 @@ npx jest __tests__/models/calculator-test.ts  # run a single test file
 - **`app.json` experiments:**
   - `typedRoutes`: route types are generated into `.expo/types/router.d.ts`, so `Link`/`router` hrefs are type-checked.
   - `reactCompiler`: the React Compiler is on, so manual `useMemo`/`useCallback`/`memo` is generally unnecessary.
-- **Web:** `web.output` is `"server"`, which means server rendering. Code in route files must not touch browser-only globals at module scope.
+- **Web:** `web.output` is `"server"`, which means server rendering. Code in route files must not touch browser-only globals at module scope. The first client render must also match the server HTML, or React logs a hydration mismatch. Anything that depends on the client, such as `useWindowDimensions()`, must be gated with `useIsHydrated()` (see `index.tsx`).
 - **Installed modules:** `@expo/ui`, `expo-glass-effect`, `expo-symbols`, `expo-image`, Reanimated 4 and `react-native-worklets` are already installed. Check these before adding new UI or animation libraries.

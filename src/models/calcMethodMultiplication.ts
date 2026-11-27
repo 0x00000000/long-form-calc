@@ -48,11 +48,11 @@ export class CalcMethodMultiplication extends CalcMethodBase {
     const factor2: number = this.getOperand(1);
     const factor2Length = this.getDigitsCount(factor2);
     for (let position: number = 0; position < factor2Length; position++) {
-      const factor: number = this.getDigitWith0(factor2, position);
+      const factor: number = this.getRightDigitWith0(factor2, position);
       const result: number = factor1 * factor;
       const resultLength: number = this.getDigitsCount(result);
       for (let visibleCount: number = 1; visibleCount <= resultLength; visibleCount++) {
-        lines[currentLine] = this.getRightDigits(result, visibleCount);
+        lines[currentLine] = this.getRightDigitsString(result, visibleCount);
         this.setLinesForStep(currentStep++, this.getShiftedRightLines(lines));
       }
       if (position !== 0) {
@@ -79,7 +79,7 @@ export class CalcMethodMultiplication extends CalcMethodBase {
     const resultLength: number = this.getDigitsCount(result);
 
     for (let visibleCount: number = 1; visibleCount <= resultLength; visibleCount++) {
-      lines[resultLine] = this.getRightDigits(result, visibleCount);
+      lines[resultLine] = this.getRightDigitsString(result, visibleCount);
       this.setLinesForStep(currentStep++, this.getShiftedRightLines(lines));
     }
   }

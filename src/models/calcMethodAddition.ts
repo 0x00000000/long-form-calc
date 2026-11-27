@@ -18,7 +18,7 @@ export class CalcMethodAddition extends CalcMethodBase {
     const lastStep = this.getDigitsCount(this.getResult());
     const resultLineIndex: number = this.getOperandsCount() + 1;
     for (let step: number = 1; step <= lastStep; step++) {
-      lines[resultLineIndex] = this.getRightDigits(this.getResult(), step);
+      lines[resultLineIndex] = this.getRightDigitsString(this.getResult(), step);
       this.setLinesForStep(step, this.getShiftedRightLines(lines));
     }
   }

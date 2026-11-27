@@ -28,11 +28,26 @@ class TestCalcMethod extends CalcMethodBase {
   digitsCount(num: number) {
     return this.getDigitsCount(num);
   }
-  digit(num: number, position: number) {
-    return this.getDigit(num, position);
+  rightDigit(num: number, position: number) {
+    return this.getRightDigit(num, position);
   }
-  digitWith0(num: number, position: number) {
-    return this.getDigitWith0(num, position);
+  rightDigitWith0(num: number, position: number) {
+    return this.getRightDigitWith0(num, position);
+  }
+  leftDigit(num: number, position: number) {
+    return this.getLeftDigit(num, position);
+  }
+  rightDigitsString(num: number, count: number) {
+    return this.getRightDigitsString(num, count);
+  }
+  leftDigitsString(num: number, count: number) {
+    return this.getLeftDigitsString(num, count);
+  }
+  withLeftSpaces(line: string, count: number) {
+    return this.getWithLeftSpaces(line, count);
+  }
+  setLines(step: number, lines: string[]) {
+    this.setLinesForStep(step, lines);
   }
   reset() {
     this.resetLinesForStep();
@@ -110,6 +125,14 @@ describe("CalcMethodBase", () => {
       method.reset();
       expect(method.getLines()).toEqual([]);
     });
+
+    it("stores a copy of the lines passed to setLinesForStep", () => {
+      const method = new TestCalcMethod([]);
+      const lines = ["a", "b"];
+      method.setLines(0, lines);
+      lines.push("c");
+      expect(method.getLines()).toEqual(["a", "b"]);
+    });
   });
 
   describe("progress", () => {
@@ -174,6 +197,22 @@ describe("CalcMethodBase", () => {
       expect(method.shiftedRightLine("", 3)).toBe("   ");
     });
 
+    it("leaves a line longer than the given length unchanged", () => {
+      expect(method.shiftedRightLine("abc", 2)).toBe("abc");
+      expect(method.shiftedRightLine("abc", 0)).toBe("abc");
+      expect(method.shiftedRightLine("abc", -1)).toBe("abc");
+    });
+
+    it("adds the given number of spaces on the left", () => {
+      expect(method.withLeftSpaces("ab", 3)).toBe("   ab");
+      expect(method.withLeftSpaces("ab", 0)).toBe("ab");
+      expect(method.withLeftSpaces("", 2)).toBe("  ");
+    });
+
+    it("adds no spaces for a negative count", () => {
+      expect(method.withLeftSpaces("ab", -2)).toBe("ab");
+    });
+
     it("right-aligns all lines to the longest one", () => {
       expect(method.shiftedRightLines(["1", "+234", ""])).toEqual([
         "   1",
@@ -196,6 +235,31 @@ describe("CalcMethodBase", () => {
     it("builds a separator line", () => {
       expect(method.separateLine(3)).toBe("---");
       expect(method.separateLine(0)).toBe("");
+    });
+
+    it("builds an empty separator line for a negative length", () => {
+      expect(method.separateLine(-3)).toBe("");
+    });
+
+    it.each([
+      [2345, 1, "5"],
+      [2345, 2, "45"],
+      [2345, 4, "2345"],
+      [2345, 9, "2345"],
+      [1005, 2, "05"],
+    ])("getRightDigitsString(%i, %i) is %j", (num, count, expected) => {
+      expect(method.rightDigitsString(num, count)).toBe(expected);
+    });
+
+    it.each([
+      [2345, 0, ""],
+      [2345, 1, "2"],
+      [2345, 2, "23"],
+      [2345, 4, "2345"],
+      [2345, 9, "2345"],
+      [1005, 3, "100"],
+    ])("getLeftDigitsString(%i, %i) is %j", (num, count, expected) => {
+      expect(method.leftDigitsString(num, count)).toBe(expected);
     });
 
     it.each([
@@ -226,19 +290,51 @@ describe("CalcMethodBase", () => {
       [0, 0, 0],
       [1005, 1, 0],
       [1005, 2, 0],
-    ])("getDigit(%i, %i) is %i", (num, position, expected) => {
-      expect(method.digit(num, position)).toBe(expected);
+    ])("getRightDigit(%i, %i) is %i", (num, position, expected) => {
+      expect(method.rightDigit(num, position)).toBe(expected);
     });
 
     it("returns 0 for positions past the last digit", () => {
-      expect(method.digit(2345, 4)).toBe(0);
-      expect(method.digit(7, 10)).toBe(0);
+      expect(method.rightDigit(2345, 4)).toBe(0);
+      expect(method.rightDigit(7, 10)).toBe(0);
     });
 
     it("ignores the sign of negative numbers", () => {
-      expect(method.digit(-2345, 0)).toBe(5);
-      expect(method.digit(-2345, 3)).toBe(2);
-      expect(method.digit(-2345, 4)).toBe(0);
+      expect(method.rightDigit(-2345, 0)).toBe(5);
+      expect(method.rightDigit(-2345, 3)).toBe(2);
+      expect(method.rightDigit(-2345, 4)).toBe(0);
+    });
+
+    it("returns 0 for a negative position", () => {
+      expect(method.rightDigit(2345, -1)).toBe(0);
+    });
+
+    it.each([
+      [2345, 0, 2],
+      [2345, 1, 3],
+      [2345, 2, 4],
+      [2345, 3, 5],
+      [7, 0, 7],
+      [0, 0, 0],
+      [1005, 1, 0],
+      [1005, 3, 5],
+      [-2345, 0, 2],
+      [-2345, 3, 5],
+    ])("getLeftDigit(%i, %i) is %i", (num, position, expected) => {
+      expect(method.leftDigit(num, position)).toBe(expected);
+    });
+
+    it("returns 0 from getLeftDigit for positions outside the number", () => {
+      expect(method.leftDigit(2345, 4)).toBe(0);
+      expect(method.leftDigit(2345, -1)).toBe(0);
+      expect(method.leftDigit(-2345, 4)).toBe(0);
+    });
+
+    it("reads the same digits from both ends", () => {
+      const num = 908172;
+      for (let position = 0; position < 6; position++) {
+        expect(method.leftDigit(num, position)).toBe(method.rightDigit(num, 5 - position));
+      }
     });
 
     it.each([
@@ -252,15 +348,15 @@ describe("CalcMethodBase", () => {
       [0, 0, 0],
       [2345, 4, 0],
       [-2345, 2, 300],
-    ])("getDigitWith0(%i, %i) is %i", (num, position, expected) => {
-      expect(method.digitWith0(num, position)).toBe(expected);
+    ])("getRightDigitWith0(%i, %i) is %i", (num, position, expected) => {
+      expect(method.rightDigitWith0(num, position)).toBe(expected);
     });
 
     it("splits a number into place values that sum back to it", () => {
       const num = 908172;
       let sum = 0;
       for (let position = 0; position < 6; position++) {
-        sum += method.digitWith0(num, position);
+        sum += method.rightDigitWith0(num, position);
       }
       expect(sum).toBe(num);
     });

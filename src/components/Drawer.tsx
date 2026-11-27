@@ -21,8 +21,8 @@ const styles = StyleSheet.create({
   // horizontal ScrollView can scroll it instead of wrapping lines.
   wrapper: {
     padding: 18,
-    alignItems: "flex-end",
-    justifyContent: "flex-end",
+    alignItems: "flex-start",
+    justifyContent: "flex-start",
   },
   mono: {
      fontFamily: "RobotoMono_400Regular",
@@ -43,7 +43,9 @@ export function Drawer({
     <ScrollView horizontal>
       <View style={styles.wrapper}>
         {lines.map((line, index) => (
-          <Text key={index} style={styles.mono} numberOfLines={1}>{line}</Text>
+          <Text key={index} style={styles.mono} numberOfLines={1}>
+            {line.replaceAll(" ", "\u00A0")}
+          </Text>
         ))}
       </View>
     </ScrollView>

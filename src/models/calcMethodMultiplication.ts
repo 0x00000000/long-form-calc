@@ -13,12 +13,10 @@ export class CalcMethodMultiplication extends CalcMethodBase {
       return;
 
     const lines = this.getFirstStepLines();
-    this.setLinesForStep(0, this.getShiftedRightLines(lines));
+    this.addFirstStep(lines);
 
     if (this.getOperand(0) === 0 || this.getOperand(1) === 0) {
-      const resultLineIndex: number = this.getOperandsCount() + 1;
-      lines[resultLineIndex] = this.getResult().toString();
-      this.setLinesForStep(1, this.getShiftedRightLines(lines));
+      this.addStepResultZero(lines);
     } else {
       this.addStepsWithMultiplication(lines);
       this.addStepsWithAddition(lines);
@@ -39,6 +37,16 @@ export class CalcMethodMultiplication extends CalcMethodBase {
     lines[2] = this.getSeparateLine(maxLength + indentForPrefixSign);
 
     return lines;
+  }
+
+  private addFirstStep(lines: string[]): void {
+    this.setLinesForStep(0, this.getShiftedRightLines(lines));
+  }
+
+  private addStepResultZero(lines: string[]): void {
+    const resultLineIndex: number = this.getOperandsCount() + 1;
+    lines[resultLineIndex] = this.getResult().toString();
+    this.setLinesForStep(1, this.getShiftedRightLines(lines));
   }
 
   private addStepsWithMultiplication(lines: string[]): void {

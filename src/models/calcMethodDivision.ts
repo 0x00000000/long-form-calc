@@ -14,15 +14,32 @@ export class CalcMethodDivision extends CalcMethodBase {
     if (this.getOperandsCount() !== 2)
       return;
 
-    this.setLinesForStep(0, [this.getStatement()]);
+    this.addStepZero();
 
     if (this.getOperand(1) === 0) {
-      this.addLastStepByZero();
+      this.addLastStepВividedByZero();
     } else if (this.getOperand(1) > this.getOperand(0)) {
       this.addLastStepDivisorTooBig();
     } else {
       this.addStepsWithDivision();
     }
+  }
+
+  private addStepZero() {
+    this.setLinesForStep(0, [this.getStatement()]);
+  }
+
+  private addLastStepВividedByZero(): void {
+    const currentStep = this.getLastStep();
+    const lines: string[] = [this.getStatement() + this.getInfinityString()];
+    this.setLinesForStep(currentStep, lines);
+  }
+
+  private addLastStepDivisorTooBig(): void {
+    const currentStep = this.getLastStep();
+    const resultOffset: number = this.getDigitsCount(this.getResult()) - 1;
+    const lines: string[] = [this.getTopLine(resultOffset, true)];
+    this.setLinesForStep(currentStep, lines);
   }
 
   private addStepsWithDivision() {
@@ -72,7 +89,8 @@ export class CalcMethodDivision extends CalcMethodBase {
         lines[currentLine] = line;
         this.setLinesForStep(currentStep++, lines);
 
-        if (dividendOffset < this.getDigitsCount(dividend)) { // Show the next number near difference
+        if (dividendOffset < this.getDigitsCount(dividend)) {
+          // Show the next number near difference
           minuend = this.getMinuend(dividend, divisor, difference, dividendOffset);
           if (difference !== 0) {
             dividendOffset += this.getDigitsCount(minuend) - this.getDigitsCount(difference);
@@ -86,7 +104,8 @@ export class CalcMethodDivision extends CalcMethodBase {
           );
           lines[currentLine] = line;
           this.setLinesForStep(currentStep++, lines);
-        } else { // Inc dividendOffset, this is the last loop
+        } else {
+          // Inc dividendOffset, this is the last loop
           dividendOffset++;
           if (this.getResultRest() !== 0) { // Show rest
           showRest = true;
@@ -146,19 +165,6 @@ export class CalcMethodDivision extends CalcMethodBase {
       }
     }
     return line;
-  }
-
-  private addLastStepByZero(): void {
-    const currentStep = this.getLastStep();
-    const lines: string[] = [this.getStatement() + this.getInfinityString()];
-    this.setLinesForStep(currentStep, lines);
-  }
-
-  private addLastStepDivisorTooBig(): void {
-    const currentStep = this.getLastStep();
-    const resultOffset: number = this.getDigitsCount(this.getResult()) - 1;
-    const lines: string[] = [this.getTopLine(resultOffset, true)];
-    this.setLinesForStep(currentStep, lines);
   }
 
   private getEqualityOperator(): string {

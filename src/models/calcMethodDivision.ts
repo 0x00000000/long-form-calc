@@ -17,7 +17,7 @@ export class CalcMethodDivision extends CalcMethodBase {
     this.addStepZero();
 
     if (this.getOperand(1) === 0) {
-      this.addLastStepВividedByZero();
+      this.addLastStepDividedByZero();
     } else if (this.getOperand(1) > this.getOperand(0)) {
       this.addLastStepDivisorTooBig();
     } else {
@@ -29,7 +29,7 @@ export class CalcMethodDivision extends CalcMethodBase {
     this.setLinesForStep(0, [this.getStatement()]);
   }
 
-  private addLastStepВividedByZero(): void {
+  private addLastStepDividedByZero(): void {
     const currentStep = this.getLastStep();
     const lines: string[] = [this.getStatement() + this.getInfinityString()];
     this.setLinesForStep(currentStep, lines);

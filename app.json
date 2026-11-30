@@ -3,7 +3,7 @@
     "name": "Long form calculator",
     "slug": "long-form-calc",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "longformcalc",
     "userInterfaceStyle": "automatic",
@@ -21,7 +21,7 @@
       "package": "com.anonymous.longformcalc"
     },
     "web": {
-      "output": "server",
+      "output": "static",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
@@ -38,7 +38,8 @@
     ],
     "experiments": {
       "typedRoutes": true,
-      "reactCompiler": true
+      "reactCompiler": true,
+      "baseUrl": "./"
     }
   }
 }

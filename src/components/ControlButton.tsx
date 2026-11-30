@@ -3,10 +3,12 @@ import { Text, Pressable, StyleSheet, Platform } from "react-native";
 type Props = {
   title: string;
   isActive: boolean;
+  // Marks the current choice in a group, such as the selected operator.
+  isSelected?: boolean;
   onPress: () => void;
 };
 
-export const BUTTON_COLOR = "#37474F";
+export const BUTTON_COLOR = "#57676F";
 export const BUTTON_RADIUS = 12;
 
 const styles = StyleSheet.create({
@@ -24,6 +26,10 @@ const styles = StyleSheet.create({
   buttonPressed: {
     opacity: 0.6,
   },
+  buttonSelected: {
+    borderWidth: 3,
+    borderColor: "black",
+  },
   buttonInactive: {
     backgroundColor: "#E0E0E0",
   },
@@ -39,15 +45,17 @@ const styles = StyleSheet.create({
   },
 });
 
-export function ControlButton({ title, isActive, onPress }: Props) {
+export function ControlButton({ title, isActive, isSelected = false, onPress }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ selected: isSelected, disabled: !isActive }}
       onPress={onPress}
       disabled={!isActive}
       android_ripple={{ color: "rgba(255, 255, 255, 0.3)" }}
       style={({ pressed }) => [
         styles.button,
+        isSelected && styles.buttonSelected,
         !isActive && styles.buttonInactive,
         pressed && Platform.OS !== "android" && styles.buttonPressed,
       ]}

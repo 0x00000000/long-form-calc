@@ -1,5 +1,4 @@
 import { ScrollView, Pressable, Text, StyleSheet } from "react-native";
-import { useFonts, RobotoMono_400Regular, RobotoMono_700Bold } from "@expo-google-fonts/roboto-mono";
 import { BUTTON_COLOR, BUTTON_RADIUS } from "./ControlButton";
 
 type Props = {
@@ -40,8 +39,6 @@ export function Drawer({
     lines,
     onPress,
 }: Props) {
-  useFonts({ RobotoMono_400Regular, RobotoMono_700Bold });
-
   // flexGrow lets the Pressable fill the whole box, so a tap anywhere in it,
   // not only on the lines, calls onPress. A scroll gesture cancels the press.
   return <ScrollView style={styles.container} contentContainerStyle={styles.fill}>

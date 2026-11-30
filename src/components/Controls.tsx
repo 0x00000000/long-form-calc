@@ -126,16 +126,16 @@ export function Controls({
         </View>
         <View style={styles.row}>
           <View style={[styles.box, styles.cell]}>
-            <ControlButton title="+" isActive={true} onPress={() => onOperatorChange("+")} />
+            <ControlButton title="+" isActive={true} isSelected={operator === "+"} onPress={() => onOperatorChange("+")} />
           </View>
           <View style={[styles.box, styles.cell]}>
-            <ControlButton title="-" isActive={true} onPress={() => onOperatorChange("-")} />
+            <ControlButton title="-" isActive={true} isSelected={operator === "-"} onPress={() => onOperatorChange("-")} />
           </View>
           <View style={[styles.box, styles.cell]}>
-            <ControlButton title="*" isActive={true} onPress={() => onOperatorChange("*")} />
+            <ControlButton title="*" isActive={true} isSelected={operator === "*"} onPress={() => onOperatorChange("*")} />
           </View>
           <View style={[styles.box, styles.cell]}>
-            <ControlButton title="/" isActive={true} onPress={() => onOperatorChange("/")} />
+            <ControlButton title="/" isActive={true} isSelected={operator === "/"} onPress={() => onOperatorChange("/")} />
           </View>
         </View>
         <View style={styles.row}>

@@ -60,18 +60,30 @@ export default function Index() {
   const { width, height } = useWindowDimensions();
   const isWide = isHydrated && width > height && width >= WIDE_SCREEN_MIN_WIDTH;
 
-  // Every action (operator button, "Next step", "Show result", tap on Drawer)
-  // takes the focus away from the inputs, which also closes the keyboard.
-  const onOperatorChange = (text: string) => {
-    Keyboard.dismiss();
-    setOperator(text);
+  const reinitCalculation = (operand1: string, operand2: string, text: string): void => {
     calculator.init(operand1, operand2, text);
     setLines(calculator.getLines());
     setCurrentStep(calculator.getProgressCurrentStep());
     setLastStep(calculator.getProgressLastStep());
   }
 
-  const showNextStep = () => {
+  const onOperand1Change = (text: string): void => {
+    setOperand1(text);
+    reinitCalculation(text, operand2, operator);
+  }
+
+  const onOperand2Change = (text: string): void => {
+    setOperand2(text);
+    reinitCalculation(operand1, text, operator);
+  }
+
+  const onOperatorChange = (text: string): void => {
+    Keyboard.dismiss(); // takes the focus away from the inputs, which closes the keyboard
+    setOperator(text);
+    reinitCalculation(operand1, operand2, text);
+  }
+
+  const showNextStep = (): void => {
     Keyboard.dismiss();
     if (! calculator.isLastStep()) {
       calculator.nextStep();
@@ -81,7 +93,7 @@ export default function Index() {
     }
   }
 
-  const showResult = () => {
+  const showResult = (): void => {
     Keyboard.dismiss();
     if (! calculator.isLastStep()) {
       calculator.lastStep();
@@ -97,10 +109,10 @@ export default function Index() {
         <Controls
           operand1={operand1}
           operand1Label="Operand 1"
-          onOperand1Change={setOperand1}
+          onOperand1Change={onOperand1Change}
           operand2={operand2}
           operand2Label="Operand 2"
-          onOperand2Change={setOperand2}
+          onOperand2Change={onOperand2Change}
           operator={operator}
           onOperatorChange={onOperatorChange}
           onShowNextStep={showNextStep}

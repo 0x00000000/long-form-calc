@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Keyboard, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Controls } from  "../components/Controls";
-import { Drawer } from "../components/Drawer";
+import { Controls } from  "@/components/Controls";
+import { Drawer } from "@/components/Drawer";
 
 import { Calculator } from "@/models/calculator";
 import { useIsHydrated } from "@/hooks/useIsHydrated";
@@ -114,6 +114,7 @@ export default function Index() {
           operand2Label="Operand 2"
           onOperand2Change={onOperand2Change}
           operator={operator}
+          operatorsList={["+", "-", "*", "/"]}
           onOperatorChange={onOperatorChange}
           onShowNextStep={showNextStep}
           onShowResult={showResult}

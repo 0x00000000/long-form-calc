@@ -86,7 +86,6 @@ export abstract class CalcMethodBase implements CalcMethod {
 
   protected getWithLeftSpaces(line: string, count: number): string {
     if (count < 0) {
-      // console.log("line:", line, "count:", count);
       return line;
     }
     return this.symbolEmpty.repeat(count) + line;
@@ -94,10 +93,9 @@ export abstract class CalcMethodBase implements CalcMethod {
 
   protected getSeparateLine(length: number): string {
     if (length < 0) {
-      // console.log("length:", length);
       return "";
     }
-    return this.symbolLine.repeat(length)
+    return this.symbolLine.repeat(length);
   }
 
   protected getDigitsCount(num: number): number {
@@ -133,7 +131,7 @@ export abstract class CalcMethodBase implements CalcMethod {
     return this.getRightDigit(num, position) * (10 ** position);
   }
 
-  // The digit at position, counted from the right, f.e. getRightDigit(2345, 1) = 4
+  // The digit at position, counted from the left, f.e. getLeftDigit(2345, 1) = 3
   protected getLeftDigit(num: number, position: number): number {
     const digitsCount: number = this.getDigitsCount(Math.abs(num));
     if (position < 0 || position >= digitsCount)

@@ -2,18 +2,19 @@ import { View, Text, TextInput, StyleSheet } from "react-native";
 import { ControlButton, BUTTON_COLOR, BUTTON_RADIUS } from "./ControlButton";
 
 type Props = {
-    operand1Label: string;
-    operand1: string;
-    onOperand1Change: (value: string) => void;
-    operand2Label: string;
-    operand2: string;
-    onOperand2Change: (value: string) => void;
-    operator: string;
-    onOperatorChange: (value: string) => void;
-    onShowNextStep: () => void;
-    onShowResult: () => void;
-    currentStep: number;
-    lastStep: number;
+  operand1Label: string;
+  operand1: string;
+  onOperand1Change: (value: string) => void;
+  operand2Label: string;
+  operand2: string;
+  onOperand2Change: (value: string) => void;
+  operator: string;
+  operatorsList: string[],
+  onOperatorChange: (value: string) => void;
+  onShowNextStep: () => void;
+  onShowResult: () => void;
+  currentStep: number;
+  lastStep: number;
 };
 
 // Two 7-digit factors give at most a 14-digit product, which stays below
@@ -68,6 +69,13 @@ const styles = StyleSheet.create({
   cell: {
     flex: 1,
   },
+  // A label and its input on one line. The label takes the width of its text
+  // and the input fills the rest. Both labels have the same length in the
+  // monospace font, so the inputs line up.
+  field: {
+    flexDirection: "row",
+    gap: BUTTON_GAP,
+  },
   // Same shape as ControlButton, but only outlined. No background color, so the
   // app background shows through.
   progress: {
@@ -85,73 +93,72 @@ const styles = StyleSheet.create({
 });
 
 export function Controls({
-    operand1Label,
-    operand1,
-    onOperand1Change,
-    operand2Label,
-    operand2,
-    onOperand2Change,
-    operator,
-    onOperatorChange,
-    onShowNextStep,
-    onShowResult,
-    currentStep,
-    lastStep,
-
+  operand1Label,
+  operand1,
+  onOperand1Change,
+  operand2Label,
+  operand2,
+  onOperand2Change,
+  operator,
+  operatorsList,
+  onOperatorChange,
+  onShowNextStep,
+  onShowResult,
+  currentStep,
+  lastStep,
 }: Props) {
   return <View style={styles.container}>
-        <View style={styles.box}>
-          <Text style={styles.mono}>{operand1Label}</Text>
+    <View style={styles.field}>
+      <View style={styles.box}>
+        <Text style={styles.mono}>{operand1Label}</Text>
+      </View>
+      <View style={[styles.box, styles.cell]}>
+        <TextInput
+          style={[styles.mono, styles.input]}
+          value={operand1}
+          accessibilityLabel={operand1Label}
+          onChangeText={(text) => onOperand1Change(digitsOnly(text))}
+          inputMode="numeric"
+          maxLength={MAX_OPERAND_LENGTH}
+        />
+      </View>
+    </View>
+    <View style={styles.field}>
+      <View style={styles.box}>
+        <Text style={styles.mono}>{operand2Label}</Text>
+      </View>
+      <View style={[styles.box, styles.cell]}>
+        <TextInput
+          style={[styles.mono, styles.input]}
+          value={operand2}
+          accessibilityLabel={operand2Label}
+          onChangeText={(text) => onOperand2Change(digitsOnly(text))}
+          inputMode="numeric"
+          maxLength={MAX_OPERAND_LENGTH}
+        />
+      </View>
+    </View>
+    <View style={styles.row}>
+      {operatorsList.map((item: string): React.JSX.Element => (
+        <View key={item} style={[styles.box, styles.cell]}>
+          <ControlButton title={item} isActive={true} isSelected={operator === item} onPress={() => onOperatorChange(item)} />
         </View>
-        <View style={styles.box}>
-          <TextInput
-            style={[styles.mono, styles.input]}
-            value={operand1}
-            onChangeText={(text) => onOperand1Change(digitsOnly(text))}
-            inputMode="numeric"
-            maxLength={MAX_OPERAND_LENGTH}
-          />
+      ))}
+    </View>
+    <View style={styles.row}>
+      <View style={[styles.box, styles.cell]}>
+        <ControlButton title="Next step" isActive={currentStep < lastStep} onPress={onShowNextStep} />
+      </View>
+      <View style={[styles.box, styles.cell]}>
+        <ControlButton title="Show result" isActive={currentStep < lastStep} onPress={onShowResult} />
+      </View>
+      <View style={[styles.box, styles.cell]}>
+        <View style={styles.progress}>
+          <Text style={[styles.mono, styles.progressText]} numberOfLines={1} adjustsFontSizeToFit>
+            {currentStep} / {lastStep}
+          </Text>
         </View>
-        <View style={styles.box}>
-          <Text style={styles.mono}>{operand2Label}</Text>
-        </View>
-        <View style={styles.box}>
-          <TextInput
-            style={[styles.mono, styles.input]}
-            value={operand2}
-            onChangeText={(text) => onOperand2Change(digitsOnly(text))}
-            inputMode="numeric"
-            maxLength={MAX_OPERAND_LENGTH}
-          />
-        </View>
-        <View style={styles.row}>
-          <View style={[styles.box, styles.cell]}>
-            <ControlButton title="+" isActive={true} isSelected={operator === "+"} onPress={() => onOperatorChange("+")} />
-          </View>
-          <View style={[styles.box, styles.cell]}>
-            <ControlButton title="-" isActive={true} isSelected={operator === "-"} onPress={() => onOperatorChange("-")} />
-          </View>
-          <View style={[styles.box, styles.cell]}>
-            <ControlButton title="*" isActive={true} isSelected={operator === "*"} onPress={() => onOperatorChange("*")} />
-          </View>
-          <View style={[styles.box, styles.cell]}>
-            <ControlButton title="/" isActive={true} isSelected={operator === "/"} onPress={() => onOperatorChange("/")} />
-          </View>
-        </View>
-        <View style={styles.row}>
-          <View style={[styles.box, styles.cell]}>
-            <ControlButton title="Next step" isActive={currentStep < lastStep} onPress={onShowNextStep} />
-          </View>
-          <View style={[styles.box, styles.cell]}>
-            <ControlButton title="Show result" isActive={currentStep < lastStep} onPress={onShowResult} />
-          </View>
-          <View style={[styles.box, styles.cell]}>
-            <View style={styles.progress}>
-              <Text style={[styles.mono, styles.progressText]} numberOfLines={1} adjustsFontSizeToFit>
-                {currentStep} / {lastStep}
-              </Text>
-            </View>
-          </View>
-        </View>
-    </View>;
+      </View>
+    </View>
+  </View>;
 }

@@ -5,9 +5,9 @@ export default function RootLayout() {
   useFonts({ RobotoMono_400Regular });
 
   return <Stack>
-      <Stack.Screen
-        name="index"
-        options={{ title: "Long form calculator", headerShown: false }}
-      />
-    </Stack>
+    <Stack.Screen
+      name="index"
+      options={{ title: "Long form calculator", headerShown: false }}
+    />
+  </Stack>
 }

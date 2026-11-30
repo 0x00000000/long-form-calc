@@ -2,8 +2,8 @@ import { ScrollView, Pressable, Text, StyleSheet } from "react-native";
 import { BUTTON_COLOR, BUTTON_RADIUS } from "./ControlButton";
 
 type Props = {
-    lines: string[];
-    onPress: () => void;
+  lines: string[];
+  onPress: () => void;
 };
 
 const styles = StyleSheet.create({
@@ -27,8 +27,8 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   mono: {
-     fontFamily: "RobotoMono_400Regular",
-     fontSize: 20,
+    fontFamily: "RobotoMono_400Regular",
+    fontSize: 20,
   },
 });
 
@@ -36,8 +36,8 @@ const styles = StyleSheet.create({
 // wraps a horizontal one to scroll the lines both ways.
 
 export function Drawer({
-    lines,
-    onPress,
+  lines,
+  onPress,
 }: Props) {
   // flexGrow lets the Pressable fill the whole box, so a tap anywhere in it,
   // not only on the lines, calls onPress. A scroll gesture cancels the press.

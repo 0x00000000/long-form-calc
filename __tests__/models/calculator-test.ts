@@ -35,12 +35,29 @@ describe("Calculator", () => {
     expect(calculator.getLines()).toEqual(["  6", " *7", "---", " 42"]);
   });
 
-  it("returns no lines for an unknown operator", () => {
+  it("uses division for '/'", () => {
     const calculator = new Calculator();
-    calculator.init("6", "7", "#");
-    expect(calculator.getLines()).toEqual([]);
-    expect(calculator.isLastStep()).toBe(true);
+    calculator.init("84", "4", "/");
+    expect(calculator.getLines()).toEqual([" 84 / 4 = "]);
+    calculator.lastStep();
+    expect(calculator.getLines()[0]).toBe(" 84 / 4 = 21");
   });
+
+  it("lists the operators in button order", () => {
+    expect(new Calculator().getOperatorsList()).toEqual(["+", "-", "*", "/"]);
+  });
+
+  // "toString" and "constructor" exist on every object, so a plain lookup in
+  // the operator map would find them.
+  it.each(["#", "", "toString", "constructor"])(
+    "returns no lines for the unknown operator %j",
+    (operator) => {
+      const calculator = new Calculator();
+      calculator.init("6", "7", operator);
+      expect(calculator.getLines()).toEqual([]);
+      expect(calculator.isLastStep()).toBe(true);
+    },
+  );
 
   it("delegates step navigation to the selected method", () => {
     const calculator = new Calculator();

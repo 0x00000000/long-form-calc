@@ -22,7 +22,7 @@ Expo SDK 58 app (React Native 0.88, React 19.3, TypeScript strict): a calculator
   - `Calculator` picks a `CalcMethod*` class based on the operator and holds it as a `CalcMethod`. The `CALC_METHODS` map in `calculator.ts` is the only place operators are listed: it maps each one (`+ - * /`) to its class, and its key order is the button order (`getOperatorsList()`). To add an operation, add one entry there. Unknown operators get `CalcMethodEmpty`.
   - `CalcMethodBase` implements `CalcMethod` and holds the operands, the step navigation and the line and digit helpers. `getRightDigit*` count positions from the right, `getLeftDigit*` from the left.
   - `CalcMethodAddition`, `CalcMethodSubtraction` (which extends addition) and `CalcMethodMultiplication` build the lines shown at each step.
-  - `CalcMethodDivision` is work in progress and has no tests yet.
+  - `CalcMethodDivision` is work in progress. It has a known bug: when a brought-down digit is smaller than the divisor, `getMinuend` brings down more digits instead of putting a 0 in the result (`1005 / 5`, `1234 / 12`). The tests for it use `it.failing`. When the bug is fixed they fail, and they should become plain `it`.
   - `CalcMethodEmpty` handles unknown operators.
 - **Spaces in lines:** the models pad lines with plain spaces (`symbolEmpty = " "`), and the tests expect plain spaces. `Drawer` turns them into non-breaking spaces (` `) when rendering, because web collapses leading spaces in single-line text. Don't put `&nbsp;` or ` ` in the models.
 

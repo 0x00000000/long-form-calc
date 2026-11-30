@@ -114,7 +114,7 @@ export default function Index() {
           operand2Label="Operand 2"
           onOperand2Change={onOperand2Change}
           operator={operator}
-          operatorsList={["+", "-", "*", "/"]}
+          operatorsList={calculator.getOperatorsList()}
           onOperatorChange={onOperatorChange}
           onShowNextStep={showNextStep}
           onShowResult={showResult}

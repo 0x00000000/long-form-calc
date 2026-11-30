@@ -19,7 +19,7 @@ Expo SDK 58 app (React Native 0.88, React 19.3, TypeScript strict): a calculator
 - `src/hooks/`: `useIsHydrated` is `false` during static rendering and web hydration, `true` after (and always on native).
 - `src/models/`: the calculation logic, kept free of UI.
   - `CalcMethod` (`calcMethod.ts`) is the interface every calculation method implements: `getLines`, `resetStep`, `nextStep`, `lastStep`, `isLastStep`, `getProgressCurrentStep` (1-based) and `getProgressLastStep` (the step count). Code outside the `CalcMethod*` classes should depend on this interface, not on a concrete class.
-  - `Calculator` picks a `CalcMethod*` class based on the operator (`+ - * /`) and holds it as a `CalcMethod`.
+  - `Calculator` picks a `CalcMethod*` class based on the operator and holds it as a `CalcMethod`. The `CALC_METHODS` map in `calculator.ts` is the only place operators are listed: it maps each one (`+ - * /`) to its class, and its key order is the button order (`getOperatorsList()`). To add an operation, add one entry there. Unknown operators get `CalcMethodEmpty`.
   - `CalcMethodBase` implements `CalcMethod` and holds the operands, the step navigation and the line and digit helpers. `getRightDigit*` count positions from the right, `getLeftDigit*` from the left.
   - `CalcMethodAddition`, `CalcMethodSubtraction` (which extends addition) and `CalcMethodMultiplication` build the lines shown at each step.
   - `CalcMethodDivision` is work in progress and has no tests yet.

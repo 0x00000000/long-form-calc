@@ -5,6 +5,25 @@ import { CalcMethodSubtraction } from "./calcMethodSubtraction";
 import { CalcMethodMultiplication } from "./calcMethodMultiplication";
 import { CalcMethodDivision } from "./calcMethodDivision";
 
+type CalcMethodClass = new (operands: string[]) => CalcMethod;
+
+// Each operator and the class that calculates it. The order is the order of
+// the buttons.
+const CALC_METHODS = {
+  "+": CalcMethodAddition,
+  "-": CalcMethodSubtraction,
+  "*": CalcMethodMultiplication,
+  "/": CalcMethodDivision,
+} satisfies Record<string, CalcMethodClass>;
+
+export type Operator = keyof typeof CALC_METHODS;
+
+const OPERATORS = Object.keys(CALC_METHODS) as Operator[];
+
+function isOperator(text: string): text is Operator {
+  return Object.hasOwn(CALC_METHODS, text);
+}
+
 export class Calculator {
   private calcMethod: CalcMethod = new CalcMethodEmpty([]);
   private operand1: string = "";
@@ -46,26 +65,16 @@ export class Calculator {
     return this.calcMethod.getProgressLastStep();
   }
 
-  private getCalcMethod() {
-    let calcMethod: CalcMethod;
-    switch (this.operator) {
-      case "+":
-        calcMethod = new CalcMethodAddition([this.operand1, this.operand2]);
-        break;
-      case "-":
-        calcMethod = new CalcMethodSubtraction([this.operand1, this.operand2]);
-        break;
-      case "*":
-        calcMethod = new CalcMethodMultiplication([this.operand1, this.operand2]);
-        break;
-      case "/":
-        calcMethod = new CalcMethodDivision([this.operand1, this.operand2]);
-        break;
-      default:
-        calcMethod = new CalcMethodEmpty([this.operand1, this.operand2]);
-        break;
-    }
-    return calcMethod;
+  public getOperatorsList(): Operator[] {
+    return OPERATORS;
+  }
+
+  private getCalcMethod(): CalcMethod {
+    const operands = [this.operand1, this.operand2];
+    const MethodClass: CalcMethodClass = isOperator(this.operator)
+      ? CALC_METHODS[this.operator]
+      : CalcMethodEmpty;
+    return new MethodClass(operands);
   }
 
 }

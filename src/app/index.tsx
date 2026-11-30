@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Keyboard, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Controls } from  "@/components/Controls";
 import { Drawer } from "@/components/Drawer";
 
-import { Calculator } from "@/models/calculator";
+import { CalcMethod } from "@/models/calcMethod";
+import { OPERATORS, createCalcMethod } from "@/models/createCalcMethod";
 import { useIsHydrated } from "@/hooks/useIsHydrated";
 
 // Controls and Drawer sit side by side only in landscape and from this width
@@ -43,8 +44,6 @@ const styles = StyleSheet.create({
   },
 });
 
-const calculator = new Calculator();
-
 export default function Index() {
   const [operand1, setOperand1] = useState("");
   const [operand2, setOperand2] = useState("");
@@ -60,11 +59,21 @@ export default function Index() {
   const { width, height } = useWindowDimensions();
   const isWide = isHydrated && width > height && width >= WIDE_SCREEN_MIN_WIDTH;
 
-  const reinitCalculation = (operand1: string, operand2: string, text: string): void => {
-    calculator.init(operand1, operand2, text);
-    setLines(calculator.getLines());
-    setCurrentStep(calculator.getProgressCurrentStep());
-    setLastStep(calculator.getProgressLastStep());
+  // The current calculation. It changes itself on nextStep() and lastStep(),
+  // which React can't see, so it lives in a ref and show() copies what the
+  // screen needs into state. Don't read it during render: the React Compiler
+  // may reuse an old result while the object stays the same.
+  const calcMethodRef = useRef<CalcMethod>(createCalcMethod("", []));
+
+  const show = (): void => {
+    setLines(calcMethodRef.current.getLines());
+    setCurrentStep(calcMethodRef.current.getProgressCurrentStep());
+    setLastStep(calcMethodRef.current.getProgressLastStep());
+  }
+
+  const reinitCalculation = (operand1: string, operand2: string, operator: string): void => {
+    calcMethodRef.current = createCalcMethod(operator, [operand1, operand2]);
+    show();
   }
 
   const onOperand1Change = (text: string): void => {
@@ -83,24 +92,18 @@ export default function Index() {
     reinitCalculation(operand1, operand2, text);
   }
 
+  // nextStep() stops at the last step, and lastStep() can be called again, so
+  // neither needs an isLastStep() check.
   const showNextStep = (): void => {
     Keyboard.dismiss();
-    if (! calculator.isLastStep()) {
-      calculator.nextStep();
-      setLines(calculator.getLines());
-      setCurrentStep(calculator.getProgressCurrentStep());
-      setLastStep(calculator.getProgressLastStep());
-    }
+    calcMethodRef.current.nextStep();
+    show();
   }
 
   const showResult = (): void => {
     Keyboard.dismiss();
-    if (! calculator.isLastStep()) {
-      calculator.lastStep();
-      setLines(calculator.getLines());
-      setCurrentStep(calculator.getProgressCurrentStep());
-      setLastStep(calculator.getProgressLastStep());
-    }
+    calcMethodRef.current.lastStep();
+    show();
   }
 
   return (
@@ -114,7 +117,7 @@ export default function Index() {
           operand2Label="Operand 2"
           onOperand2Change={onOperand2Change}
           operator={operator}
-          operatorsList={calculator.getOperatorsList()}
+          operatorsList={OPERATORS}
           onOperatorChange={onOperatorChange}
           onShowNextStep={showNextStep}
           onShowResult={showResult}

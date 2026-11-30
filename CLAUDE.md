@@ -10,7 +10,7 @@ Expo SDK 58 app (React Native 0.88, React 19.3, TypeScript strict): a calculator
 
 - `src/app/`: a root `Stack` layout and a single `index.tsx` screen.
   - `_layout.tsx` loads the app's only font, `RobotoMono_400Regular` (`@expo-google-fonts/roboto-mono`), used by `Controls` and `Drawer`. Load fonts there, not in components.
-  - `index.tsx` keeps one module-level `Calculator` and copies its lines and progress into state. Changing an operand or the operator calls `reinitCalculation`, which restarts the calculation from step 1. Operator buttons, "Next step", "Show result" and taps on `Drawer` also call `Keyboard.dismiss()`.
+  - `index.tsx` keeps the current `CalcMethod` in `calcMethodRef` (a `useRef`, not a module-level variable) and copies its lines and progress into state with `show()` after every action. The method changes itself on `nextStep()`/`lastStep()`, which React can't see, so don't read it during render. Changing an operand or the operator calls `reinitCalculation`, which creates a new method at step 1. Operator buttons, "Next step", "Show result" and taps on `Drawer` also call `Keyboard.dismiss()`.
   - The screen is adaptive: in landscape and at least `WIDE_SCREEN_MIN_WIDTH` (600 dp, not pixels) wide, `Controls` is on the left and `Drawer` on the right. Otherwise, and always in portrait, `Drawer` is below `Controls`. The spacing around `Drawer` depends on the layout, so it lives in `index.tsx`, not in `Drawer`. `app.json` has `"orientation": "default"` so native apps can rotate. Changing it needs a new native build.
 - `src/components/`: UI.
   - `Controls`: operand inputs (digits only, at most `MAX_OPERAND_LENGTH` = 7, so products stay exact), operator buttons (the current `operator` is marked with `isSelected`), "Next step" / "Show result" and the progress box. Every element is `ELEMENT_HEIGHT` tall.
@@ -19,7 +19,7 @@ Expo SDK 58 app (React Native 0.88, React 19.3, TypeScript strict): a calculator
 - `src/hooks/`: `useIsHydrated` is `false` during static rendering and web hydration, `true` after (and always on native).
 - `src/models/`: the calculation logic, kept free of UI.
   - `CalcMethod` (`calcMethod.ts`) is the interface every calculation method implements: `getLines`, `resetStep`, `nextStep`, `lastStep`, `isLastStep`, `getProgressCurrentStep` (1-based) and `getProgressLastStep` (the step count). Code outside the `CalcMethod*` classes should depend on this interface, not on a concrete class.
-  - `Calculator` picks a `CalcMethod*` class based on the operator and holds it as a `CalcMethod`. The `CALC_METHODS` map in `calculator.ts` is the only place operators are listed: it maps each one (`+ - * /`) to its class, and its key order is the button order (`getOperatorsList()`). To add an operation, add one entry there. Unknown operators get `CalcMethodEmpty`.
+  - `createCalcMethod.ts` exports `createCalcMethod(operator, operands): CalcMethod`, which creates the right `CalcMethod*` class, and `OPERATORS`. The `CALC_METHODS` map there is the only place operators are listed: it maps each one (`+ - * /`) to its class, and its key order is the button order (`OPERATORS`). To add an operation, add one entry there. Unknown operators get `CalcMethodEmpty`.
   - `CalcMethodBase` implements `CalcMethod` and holds the operands, the step navigation and the line and digit helpers. `getRightDigit*` count positions from the right, `getLeftDigit*` from the left.
   - `CalcMethodAddition`, `CalcMethodSubtraction` (which extends addition) and `CalcMethodMultiplication` build the lines shown at each step.
   - `CalcMethodDivision` is work in progress. It has a known bug: when a brought-down digit is smaller than the divisor, `getMinuend` brings down more digits instead of putting a 0 in the result (`1005 / 5`, `1234 / 12`). The tests for it use `it.failing`. When the bug is fixed they fail, and they should become plain `it`.
@@ -41,7 +41,7 @@ npx expo export -p web   # web build into dist/ (gitignored)
 npx expo lint            # lint (config in eslint.config.js)
 npx tsc --noEmit         # typecheck
 npm test                 # run unit tests (Jest)
-npx jest __tests__/models/calculator-test.ts  # run a single test file
+npx jest __tests__/models/createCalcMethod-test.ts  # run a single test file
 ```
 
 - **Tests:** Jest with the `jest-expo` preset (config in `package.json`, per https://docs.expo.dev/develop/unit-testing/). Tests live in `__tests__/`, mirroring `src/` (e.g. `__tests__/models/` for `src/models/`), and must use the `-test.ts` suffix. Import code under test via the `@/` alias. Only logic in `src/models/` is unit-tested; UI is not.

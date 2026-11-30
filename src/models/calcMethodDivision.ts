@@ -59,7 +59,7 @@ export class CalcMethodDivision extends CalcMethodBase {
     let differenceLeftSpaces: number;
     let resultOffset: number = 0;
     
-    let minuend: number = this.getMinuend(dividend, divisor, 0, 0);
+    let minuend: number = this.getFirstMinuend(dividend, divisor, 0, 0);
     let dividendOffset: number = this.getDigitsCount(minuend);
 
     const maxRepeatsCount: number = 20;
@@ -91,7 +91,7 @@ export class CalcMethodDivision extends CalcMethodBase {
 
       if (dividendOffset < this.getDigitsCount(dividend)) {
         // Show the next number near difference
-        minuend = this.getMinuend(dividend, divisor, difference, dividendOffset);
+        minuend = this.getNextMinuend(dividend, divisor, difference, dividendOffset);
         if (difference !== 0) {
           dividendOffset += this.getDigitsCount(minuend) - this.getDigitsCount(difference);
         } else {
@@ -119,7 +119,7 @@ export class CalcMethodDivision extends CalcMethodBase {
     } while (dividendOffset <= this.getDigitsCount(dividend) && ++repeatsCount < maxRepeatsCount);
   }
 
-  private getMinuend(
+  private getFirstMinuend(
     dividend: number,
     divisor: number,
     prevMinuend: number,
@@ -128,17 +128,29 @@ export class CalcMethodDivision extends CalcMethodBase {
     if (divisor > dividend)
       return dividend;
 
-    let minuend: number = prevMinuend;
-    const dividendLength: number = this.getDigitsCount(dividend);
-    let digit: number;
-    let localOffset: number = 0;
-    while (minuend < divisor && dividendOffset + localOffset < dividendLength) {
-      digit = this.getLeftDigit(dividend, dividendOffset + localOffset);
-      minuend = minuend * 10 + digit;
-      localOffset++;
+    let minuend: number = this.getNextMinuend(dividend, divisor, prevMinuend, dividendOffset);
+    while (minuend < divisor) {
+      dividendOffset++;
+      minuend = this.getNextMinuend(dividend, divisor, minuend, dividendOffset);
     }
 
     return minuend;
+  }
+
+  private getNextMinuend(
+    dividend: number,
+    divisor: number,
+    prevMinuend: number,
+    dividendOffset: number
+  ): number {
+    if (divisor > dividend)
+      return dividend;
+
+    if (dividendOffset >= this.getDigitsCount(dividend))
+      return prevMinuend;
+
+    let digit: number = this.getLeftDigit(dividend, dividendOffset);
+    return prevMinuend * 10 + digit;
   }
 
   private getStatement(): string {

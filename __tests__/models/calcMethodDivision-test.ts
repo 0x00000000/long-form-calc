@@ -71,7 +71,24 @@ describe("CalcMethodDivision", () => {
     [["9", "3"], [" 9 / 3 = 3", "-9", " 0"]],
     [["5", "5"], [" 5 / 5 = 1", "-5", " 0"]],
     [["7", "2"], [" 7 / 2 = 3 R 1", "-6", " 1"]],
+    [["7", "7"], [" 7 / 7 = 1", "-7", " 0"]],
+    [["1000", "1000"], [" 1000 / 1000 = 1", "-1000", "    0"]],
+    // The first minuend needs more digits than the divisor has
+    [["100", "7"], [" 100 / 7 = 14 R 2", " -7", "  30", " -28", "   2"]],
+    [["120", "12"], [" 120 / 12 = 10", "-12", "   0", "  -0", "   0"]],
+    [["10000", "25"], [" 10000 / 25 = 400", "-100", "    0", "   -0", "     0", "    -0", "     0"]],
+    // Every digit of the dividend gives a result digit
+    [["123", "1"], [" 123 / 1 = 123", "-1", "  2", " -2", "   3", "  -3", "   0"]],
   ])("divides %j", (operands, expected) => {
+    expect(finalLines(operands)).toEqual(expected);
+  });
+
+  it.each([
+    [["1005", "5"], [" 1005 / 5 = 201", "-10", "   0", "  -0", "    5", "   -5", "    0"]],
+    [["1050", "5"], [" 1050 / 5 = 210", "-10", "   5", "  -5", "    0", "   -0", "    0"]],
+    [["9009", "9"], [" 9009 / 9 = 1001", "-9", "  0", " -0", "   0", "  -0", "    9", "   -9", "    0"]],
+    [["1234", "12"], [" 1234 / 12 = 102 R 10", "-12", "   3", "  -0", "   34", "  -24", "   10"]],
+  ])("puts a 0 in the result for a digit smaller than the divisor (%j)", (operands, expected) => {
     expect(finalLines(operands)).toEqual(expected);
   });
 
@@ -81,26 +98,16 @@ describe("CalcMethodDivision", () => {
     expect(lines[lines.length - 1]).toBe("       0");
   });
 
-  // Bug: when a brought-down digit is smaller than the divisor, the result
-  // digit must be 0 and only that one digit is brought down. getMinuend keeps
-  // bringing digits down instead, so the work lines go wrong (1005 / 5 ends
-  // with 5 left over) and result digits get lost (1234 / 12 shows 10, not 102).
-  // When this is fixed, these tests fail: change `it.failing` to `it`.
-  it.failing.each([
-    [["1005", "5"], " 1005 / 5 = 201", "    0"],
-    [["1234", "12"], " 1234 / 12 = 102 R 10", "   10"],
-  ])("puts a 0 in the result for a digit smaller than the divisor (%j)", (operands, topLine, lastLine) => {
-    const lines = finalLines(operands);
-    expect(lines[0]).toBe(topLine);
-    expect(lines[lines.length - 1]).toBe(lastLine);
-  });
-
   it.each([
     [["84", "4"]],
     [["17", "5"]],
     [["1000", "7"]],
     [["600", "5"]],
     [["9999999", "3"]],
+    // A result with a 0 inside
+    [["1005", "5"]],
+    [["1234", "12"]],
+    [["9009", "9"]],
   ])("changes the lines at every step (%j)", (operands) => {
     const steps = collectSteps(new CalcMethodDivision(operands));
     for (let i = 1; i < steps.length; i++) {
@@ -108,16 +115,9 @@ describe("CalcMethodDivision", () => {
     }
   });
 
-  // Same bug as above: 1005 / 5 repeats two steps without any change.
-  it.failing("changes the lines at every step when the result has a 0 inside", () => {
-    const steps = collectSteps(new CalcMethodDivision(["1005", "5"]));
-    for (let i = 1; i < steps.length; i++) {
-      expect(steps[i]).not.toEqual(steps[i - 1]);
-    }
-  });
-
   it.each([
     [["3", "8"], " 3 / 8 = 0 R 3"],
+    [["5", "7"], " 5 / 7 = 0 R 5"],
     [["0", "5"], " 0 / 5 = 0"],
   ])("shows the result in one step when the divisor is larger (%j)", (operands, line) => {
     expect(collectSteps(new CalcMethodDivision(operands))).toEqual([[line]]);

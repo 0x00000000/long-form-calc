@@ -42,81 +42,88 @@ export class CalcMethodDivision extends CalcMethodBase {
     this.setLinesForStep(currentStep, lines);
   }
 
-  private addStepsWithDivision() {
+  private addStepsWithDivision(): void {
     let currentStep: number = this.getLastStep() + 1;
     let currentLine: number = 1;
+    let lines: string[] = [];
 
     let dividend: number = this.getOperand(0);
     let divisor: number = this.getOperand(1);
     const result: number = this.getResult();
-    let lines: string[] = [];
-    let line: string;
-
-    let showRemainder: boolean = false;
+    let resultOffset: number = 0;
 
     let subtrahend: number;
     let difference: number;
-    let differenceLeftSpaces: number;
-    let resultOffset: number = 0;
     
     let minuend: number = this.getFirstMinuend(dividend, divisor, 0, 0);
-    let dividendOffset: number = this.getDigitsCount(minuend);
+    const lineOffset: number = this.getDigitsCount(minuend);
 
     const maxRepeatsCount: number = 20;
     let repeatsCount: number = 0;
     do {
-      // Show the next number in result
-      lines[0] = this.getTopLine(resultOffset, showRemainder);
+      this.setLinesResult(lines, resultOffset, false);
       this.setLinesForStep(currentStep++, lines);
 
-      // Show substragend
       subtrahend = this.getLeftDigit(result, resultOffset) * divisor;
-      line = this.getPrefixSubtraction() + subtrahend.toString();
-      line = this.getWithLeftSpaces(
-        line,
-        dividendOffset - this.getDigitsCount(subtrahend)
-      );
-      lines[currentLine++] = line;
+      this.setLinesSubstragend(lines, currentLine, resultOffset, lineOffset, subtrahend);
       this.setLinesForStep(currentStep++, lines);
+      currentLine++;
 
-      // Show difference
       difference = minuend - subtrahend;
-      differenceLeftSpaces = dividendOffset - this.getDigitsCount(difference) + this.signOffset;
-      line = this.getWithLeftSpaces(
-        difference.toString(),
-        differenceLeftSpaces
-      );
-      lines[currentLine] = line;
+      this.setLinesDifference(lines, currentLine, resultOffset, lineOffset, difference);
       this.setLinesForStep(currentStep++, lines);
 
-      if (dividendOffset < this.getDigitsCount(dividend)) {
-        // Show the next number near difference
-        minuend = this.getNextMinuend(dividend, divisor, difference, dividendOffset);
-        if (difference !== 0) {
-          dividendOffset += this.getDigitsCount(minuend) - this.getDigitsCount(difference);
-        } else {
-          dividendOffset += this.getDigitsCount(minuend);
-          differenceLeftSpaces++;
-        }
-        line = this.getWithLeftSpaces(
-          minuend.toString(),
-          differenceLeftSpaces
-        );
-        lines[currentLine] = line;
+
+      minuend = this.getNextMinuend(dividend, divisor, difference, resultOffset + lineOffset);
+      resultOffset++;
+
+      if (resultOffset < this.getDigitsCount(result)) {
+        this.setLinesMinuend(lines, currentLine, resultOffset, lineOffset, minuend);
         this.setLinesForStep(currentStep++, lines);
+        currentLine++;
       } else {
-        // Inc dividendOffset, this is the last loop
-        dividendOffset++;
-        if (this.getRemainder() !== 0) { // Show remainder
-          showRemainder = true;
-          lines[0] = this.getTopLine(resultOffset, showRemainder);
+        if (this.getRemainder() !== 0) {
+          this.setLinesResult(lines, resultOffset, true);
           this.setLinesForStep(currentStep++, lines);
         }
       }
 
-      currentLine++; // Go to the next line
-      resultOffset++; // Show the next number from result
-    } while (dividendOffset <= this.getDigitsCount(dividend) && ++repeatsCount < maxRepeatsCount);
+    } while (resultOffset < this.getDigitsCount(result) && ++repeatsCount < maxRepeatsCount);
+  }
+
+  private setLinesResult(
+    lines: string[], resultOffset: number, showRemainder: boolean): void {
+      lines[0] = this.getTopLine(resultOffset, showRemainder);
+  }
+
+  private setLinesSubstragend(
+    lines: string[], currentLine: number, resultOffset: number, lineOffset: number, subtrahend: number): void {
+    let line: string = this.getPrefixSubtraction() + subtrahend.toString();
+    line = this.getWithLeftSpaces(
+      line,
+      resultOffset + lineOffset - this.getDigitsCount(subtrahend)
+    );
+    lines[currentLine] = line;
+  }
+
+  private setLinesDifference(
+    lines: string[], currentLine: number, resultOffset: number, lineOffset: number, difference: number
+  ) {
+    const line: string = this.getWithLeftSpaces(
+      difference.toString(),
+      resultOffset + lineOffset - this.getDigitsCount(difference) + this.signOffset
+    );
+    lines[currentLine] = line;
+  }
+
+  private setLinesMinuend(
+    lines: string[], currentLine: number, resultOffset: number, lineOffset: number, minuend: number
+  ) {
+    const line: string = this.getWithLeftSpaces(
+      minuend.toString(),
+      resultOffset + lineOffset - this.getDigitsCount(minuend) + this.signOffset
+    );
+    lines[currentLine] = line;
   }
 
   private getFirstMinuend(

@@ -6,6 +6,7 @@ export const en = {
   operand2: "Operand 2",
   nextStep: "Next step",
   showResult: "Show result",
+  steps: "Steps:",
 };
 
 export type TranslationKey = keyof typeof en;

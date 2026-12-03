@@ -3,6 +3,7 @@ import { Keyboard, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Controls } from  "@/components/Controls";
+import { ProgressBar } from "@/components/ProgressBar";
 import { Drawer } from "@/components/Drawer";
 
 import { CalcMethod } from "@/models/calcMethod";
@@ -18,6 +19,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     width: "100%",
+  },
+  // Holds Controls and Drawer, above the ProgressBar.
+  content: {
+    flex: 1,
   },
   wide: {
     flexDirection: "row",
@@ -40,6 +45,12 @@ const styles = StyleSheet.create({
     paddingRight: 12,
   },
   drawerNarrow: {
+    paddingHorizontal: 12,
+    paddingBottom: 12,
+  },
+  // Same side insets as the Drawer. The Drawer's bottom padding already
+  // makes the gap above.
+  progressBar: {
     paddingHorizontal: 12,
     paddingBottom: 12,
   },
@@ -110,29 +121,38 @@ export default function Index() {
   }
 
   return (
-    <SafeAreaView style={[styles.container, isWide ? styles.wide : styles.narrow]}>
-      <View style={isWide && styles.controlsWide}>
-        <Controls
-          operand1={operand1}
-          operand1Label={t("operand1")}
-          onOperand1Change={onOperand1Change}
-          operand2={operand2}
-          operand2Label={t("operand2")}
-          onOperand2Change={onOperand2Change}
-          operator={operator}
-          operatorsList={OPERATORS}
-          onOperatorChange={onOperatorChange}
-          onShowNextStep={showNextStep}
-          onShowResult={showResult}
-          currentStep={currentStep}
-          lastStep={lastStep}
-        />
+    <SafeAreaView style={styles.container}>
+      <View style={[styles.content, isWide ? styles.wide : styles.narrow]}>
+        <View style={isWide && styles.controlsWide}>
+          <Controls
+            operand1={operand1}
+            operand1Label={t("operand1")}
+            onOperand1Change={onOperand1Change}
+            operand2={operand2}
+            operand2Label={t("operand2")}
+            onOperand2Change={onOperand2Change}
+            operator={operator}
+            operatorsList={OPERATORS}
+            onOperatorChange={onOperatorChange}
+            onShowNextStep={showNextStep}
+            onShowResult={showResult}
+            currentStep={currentStep}
+            lastStep={lastStep}
+          />
+        </View>
+
+        <View style={[styles.drawer, isWide ? styles.drawerWide : styles.drawerNarrow]}>
+          <Drawer
+            lines={lines}
+            onPress={showNextStep}
+          />
+        </View>
       </View>
 
-      <View style={[styles.drawer, isWide ? styles.drawerWide : styles.drawerNarrow]}>
-        <Drawer
-          lines={lines}
-          onPress={showNextStep}
+      <View style={styles.progressBar}>
+        <ProgressBar
+          currentStep={currentStep}
+          lastStep={lastStep}
         />
       </View>
     </SafeAreaView>

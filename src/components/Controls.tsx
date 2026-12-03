@@ -1,5 +1,5 @@
 import { View, Text, TextInput, StyleSheet } from "react-native";
-import { ControlButton, BUTTON_COLOR, BUTTON_RADIUS } from "./ControlButton";
+import { ControlButton } from "./ControlButton";
 import { useTranslation } from "@/i18n";
 
 type Props = {
@@ -77,20 +77,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: BUTTON_GAP,
   },
-  // Same shape as ControlButton, but only outlined. No background color, so the
-  // app background shows through.
-  progress: {
-    flex: 1,
-    borderWidth: 1,
-    borderRadius: BUTTON_RADIUS,
-    borderColor: BUTTON_COLOR,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 4,
-  },
-  progressText: {
-    textAlign: "center",
-  },
 });
 
 export function Controls({
@@ -154,13 +140,6 @@ export function Controls({
       </View>
       <View style={[styles.box, styles.cell]}>
         <ControlButton title={t("showResult")} isActive={currentStep < lastStep} onPress={onShowResult} />
-      </View>
-      <View style={[styles.box, styles.cell]}>
-        <View style={styles.progress}>
-          <Text style={[styles.mono, styles.progressText]} numberOfLines={1} adjustsFontSizeToFit>
-            {currentStep} / {lastStep}
-          </Text>
-        </View>
       </View>
     </View>
   </View>;

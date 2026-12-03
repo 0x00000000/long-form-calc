@@ -6,4 +6,5 @@ export const uk = {
   operand2: "Операнд 2",
   nextStep: "Наступний крок",
   showResult: "Показати результат",
+  steps: "Кроки:",
 } satisfies Translations;

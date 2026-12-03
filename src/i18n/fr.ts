@@ -6,4 +6,5 @@ export const fr = {
   operand2: "Opérande 2",
   nextStep: "Étape suivante",
   showResult: "Afficher le résultat",
+  steps: "Étapes :",
 } satisfies Translations;

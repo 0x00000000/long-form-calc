@@ -3,6 +3,7 @@ import { Keyboard, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Controls } from  "@/components/Controls";
+import { ControlsSteps } from "@/components/ControlsSteps";
 import { ProgressBar } from "@/components/ProgressBar";
 import { Drawer } from "@/components/Drawer";
 
@@ -124,6 +125,12 @@ export default function Index() {
     <SafeAreaView style={styles.container}>
       <View style={[styles.content, isWide ? styles.wide : styles.narrow]}>
         <View style={isWide && styles.controlsWide}>
+          <ControlsSteps
+            onShowNextStep={showNextStep}
+            onShowResult={showResult}
+            currentStep={currentStep}
+            lastStep={lastStep}
+          />
           <Controls
             operand1={operand1}
             operand1Label={t("operand1")}

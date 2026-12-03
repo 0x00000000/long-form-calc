@@ -1,6 +1,7 @@
 import { View, Text, TextInput, StyleSheet } from "react-native";
 import { ControlButton } from "./ControlButton";
 import { useTranslation } from "@/i18n";
+import { BUTTON_GAP, ELEMENT_HEIGHT } from "@/constants/theme";
 
 type Props = {
   operand1Label: string;
@@ -27,12 +28,6 @@ const MAX_OPERAND_LENGTH = 7;
 function digitsOnly(text: string): string {
   return text.replace(/\D/g, "");
 }
-
-// Height of every element, including the box padding around it.
-const ELEMENT_HEIGHT = 48;
-
-// Space added between buttons, horizontally and between rows.
-const BUTTON_GAP = 8;
 
 const styles = StyleSheet.create({
   container: {
@@ -133,14 +128,6 @@ export function Controls({
           <ControlButton title={item} isActive={true} isSelected={operator === item} onPress={() => onOperatorChange(item)} />
         </View>
       ))}
-    </View>
-    <View style={styles.row}>
-      <View style={[styles.box, styles.cell]}>
-        <ControlButton title={t("nextStep")} isActive={currentStep < lastStep} onPress={onShowNextStep} />
-      </View>
-      <View style={[styles.box, styles.cell]}>
-        <ControlButton title={t("showResult")} isActive={currentStep < lastStep} onPress={onShowResult} />
-      </View>
     </View>
   </View>;
 }

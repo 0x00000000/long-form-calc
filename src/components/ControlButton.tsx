@@ -1,4 +1,5 @@
 import { Text, Pressable, StyleSheet, Platform } from "react-native";
+import { BUTTON_COLOR, BUTTON_RADIUS } from "@/constants/theme";
 
 type Props = {
   title: string;
@@ -7,9 +8,6 @@ type Props = {
   isSelected?: boolean;
   onPress: () => void;
 };
-
-export const BUTTON_COLOR = "#57676F";
-export const BUTTON_RADIUS = 12;
 
 const styles = StyleSheet.create({
   button: {

@@ -1,5 +1,5 @@
 import { ScrollView, Pressable, Text, StyleSheet } from "react-native";
-import { BUTTON_COLOR, BUTTON_RADIUS } from "./ControlButton";
+import { BUTTON_COLOR, BUTTON_RADIUS } from "@/constants/theme";
 
 type Props = {
   lines: string[];

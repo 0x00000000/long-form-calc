@@ -34,7 +34,13 @@
           "imageWidth": 76
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": ["en", "de", "fr", "ru", "uk"]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

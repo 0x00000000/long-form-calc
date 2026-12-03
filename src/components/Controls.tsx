@@ -1,5 +1,6 @@
 import { View, Text, TextInput, StyleSheet } from "react-native";
 import { ControlButton, BUTTON_COLOR, BUTTON_RADIUS } from "./ControlButton";
+import { useTranslation } from "@/i18n";
 
 type Props = {
   operand1Label: string;
@@ -107,6 +108,8 @@ export function Controls({
   currentStep,
   lastStep,
 }: Props) {
+  const t = useTranslation();
+
   return <View style={styles.container}>
     <View style={styles.field}>
       <View style={styles.box}>
@@ -147,10 +150,10 @@ export function Controls({
     </View>
     <View style={styles.row}>
       <View style={[styles.box, styles.cell]}>
-        <ControlButton title="Next step" isActive={currentStep < lastStep} onPress={onShowNextStep} />
+        <ControlButton title={t("nextStep")} isActive={currentStep < lastStep} onPress={onShowNextStep} />
       </View>
       <View style={[styles.box, styles.cell]}>
-        <ControlButton title="Show result" isActive={currentStep < lastStep} onPress={onShowResult} />
+        <ControlButton title={t("showResult")} isActive={currentStep < lastStep} onPress={onShowResult} />
       </View>
       <View style={[styles.box, styles.cell]}>
         <View style={styles.progress}>

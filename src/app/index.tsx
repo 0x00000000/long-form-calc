@@ -8,6 +8,7 @@ import { Drawer } from "@/components/Drawer";
 import { CalcMethod } from "@/models/calcMethod";
 import { OPERATORS, createCalcMethod } from "@/models/createCalcMethod";
 import { useIsHydrated } from "@/hooks/useIsHydrated";
+import { useTranslation } from "@/i18n";
 
 // Controls and Drawer sit side by side only in landscape and from this width
 // on (in dp, not pixels). In portrait, Drawer is always below Controls.
@@ -58,6 +59,8 @@ export default function Index() {
   const isHydrated = useIsHydrated();
   const { width, height } = useWindowDimensions();
   const isWide = isHydrated && width > height && width >= WIDE_SCREEN_MIN_WIDTH;
+
+  const t = useTranslation();
 
   // The current calculation. It changes itself on nextStep() and lastStep(),
   // which React can't see, so it lives in a ref and show() copies what the
@@ -111,10 +114,10 @@ export default function Index() {
       <View style={isWide && styles.controlsWide}>
         <Controls
           operand1={operand1}
-          operand1Label="Operand 1"
+          operand1Label={t("operand1")}
           onOperand1Change={onOperand1Change}
           operand2={operand2}
-          operand2Label="Operand 2"
+          operand2Label={t("operand2")}
           onOperand2Change={onOperand2Change}
           operator={operator}
           operatorsList={OPERATORS}

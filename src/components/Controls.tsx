@@ -1,5 +1,5 @@
 import { View, Text, TextInput, StyleSheet } from "react-native";
-import { ControlButton } from "./ControlButton";
+import { AppButton } from "./AppButton";
 import { useTranslation } from "@/i18n";
 import { BUTTON_GAP, ELEMENT_HEIGHT } from "@/constants/theme";
 
@@ -125,7 +125,7 @@ export function Controls({
     <View style={styles.row}>
       {operatorsList.map((item: string): React.JSX.Element => (
         <View key={item} style={[styles.box, styles.cell]}>
-          <ControlButton title={item} isActive={true} isSelected={operator === item} onPress={() => onOperatorChange(item)} />
+          <AppButton title={item} isActive={true} isSelected={operator === item} onPress={() => onOperatorChange(item)} />
         </View>
       ))}
     </View>

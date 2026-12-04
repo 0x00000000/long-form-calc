@@ -1,5 +1,5 @@
 import { View, StyleSheet } from "react-native";
-import { ControlButton } from "./ControlButton";
+import { AppButton } from "./AppButton";
 import { useTranslation } from "@/i18n";
 import { BUTTON_GAP, ELEMENT_HEIGHT } from "@/constants/theme";
 
@@ -41,10 +41,10 @@ export function ControlsSteps({
   return <View style={styles.container}>
     <View style={styles.row}>
       <View style={[styles.box, styles.cell]}>
-        <ControlButton title={t("nextStep")} isActive={currentStep < lastStep} onPress={onShowNextStep} />
+        <AppButton title={t("nextStep")} isActive={currentStep < lastStep} onPress={onShowNextStep} />
       </View>
       <View style={[styles.box, styles.cell]}>
-        <ControlButton title={t("showResult")} isActive={currentStep < lastStep} onPress={onShowResult} />
+        <AppButton title={t("showResult")} isActive={currentStep < lastStep} onPress={onShowResult} />
       </View>
     </View>
   </View>;

@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
   },
 });
 
-export function ControlButton({ title, isActive, isSelected = false, onPress }: Props) {
+export function AppButton({ title, isActive, isSelected = false, onPress }: Props) {
   return (
     <Pressable
       accessibilityRole="button"

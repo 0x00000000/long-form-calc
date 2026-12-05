@@ -2,9 +2,9 @@ import { useRef, useState } from "react";
 import { Keyboard, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Controls } from  "@/components/Controls";
+import { ControlsCalc } from "@/components/ControlsCalc";
 import { DisplayBoard } from "@/components/DisplayBoard";
-import { ControlsSteps } from "@/components/ControlsSteps";
+import { ControlsSolution } from "@/components/ControlsSolution";
 import { ProgressBar } from "@/components/ProgressBar";
 import { Drawer } from "@/components/Drawer";
 
@@ -59,14 +59,15 @@ const styles = StyleSheet.create({
 });
 
 export default function Index() {
-  const [operand1, setOperand1] = useState("");
-  const [operand2, setOperand2] = useState("");
-  const [operator, setOperator] = useState("");
+  const [expression, setExpression] = useState("");
   const [lines, setLines] = useState<string[]>([]);
 
   const [currentStep, setCurrentStep] = useState(0);
   const [lastStep, setLastStep] = useState(0);
 
+  const [showControlsCalc, setShowControlsCalc] = useState(true);
+  const [showDrawer, setShowDrawer] = useState(true);
+  
   // The server doesn't know the window size, so the first web render uses the
   // narrow layout to match the server HTML and switches once hydrated.
   const isHydrated = useIsHydrated();
@@ -85,82 +86,77 @@ export default function Index() {
     setLines(calcMethodRef.current.getLines());
     setCurrentStep(calcMethodRef.current.getProgressCurrentStep());
     setLastStep(calcMethodRef.current.getProgressLastStep());
-  }
+  };
 
   const reinitCalculation = (operand1: string, operand2: string, operator: string): void => {
     calcMethodRef.current = createCalcMethod(operator, [operand1, operand2]);
     show();
-  }
+  };
 
-  const onOperand1Change = (text: string): void => {
-    setOperand1(text);
-    reinitCalculation(text, operand2, operator);
-  }
-
-  const onOperand2Change = (text: string): void => {
-    setOperand2(text);
-    reinitCalculation(operand1, text, operator);
-  }
-
-  const onOperatorChange = (text: string): void => {
-    Keyboard.dismiss(); // takes the focus away from the inputs, which closes the keyboard
-    setOperator(text);
-    reinitCalculation(operand1, operand2, text);
-  }
-
-  // nextStep() stops at the last step, and lastStep() can be called again, so
-  // neither needs an isLastStep() check.
   const showNextStep = (): void => {
-    Keyboard.dismiss();
     calcMethodRef.current.nextStep();
     show();
-  }
+  };
 
   const showResult = (): void => {
-    Keyboard.dismiss();
     calcMethodRef.current.lastStep();
     show();
-  }
+  };
+
+  const showSolution = (operand1: string, operand2: string, operator: string): void => {
+    reinitCalculation(operand1, operand2, operator);
+    showDrawerAndControls(true);
+  };
+
+  const clearSolution = (): void => {
+    reinitCalculation("", "", "");
+    showDrawerAndControls(false);
+  };
+
+  const showDrawerAndControls = (showDrawer: boolean): void => {
+    if (! isWide) {
+      setShowDrawer(showDrawer);
+      setShowControlsCalc(!showDrawer);
+    } else {
+      setShowDrawer(true);
+      setShowControlsCalc(true);
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={[styles.content, isWide ? styles.wide : styles.narrow]}>
         <View style={isWide && styles.controlsWide}>
           <DisplayBoard
-            operand1={operand1}
-            operand2={operand2}
-            operator={operator}
+            expression={expression}
           />
 
-          <ControlsSteps
+          <ControlsSolution
             onShowNextStep={showNextStep}
             onShowResult={showResult}
+            onClearSolution={clearSolution}
             currentStep={currentStep}
             lastStep={lastStep}
           />
-          <Controls
-            operand1={operand1}
-            operand1Label={t("operand1")}
-            onOperand1Change={onOperand1Change}
-            operand2={operand2}
-            operand2Label={t("operand2")}
-            onOperand2Change={onOperand2Change}
-            operator={operator}
-            operatorsList={OPERATORS}
-            onOperatorChange={onOperatorChange}
-            onShowNextStep={showNextStep}
-            onShowResult={showResult}
-            currentStep={currentStep}
-            lastStep={lastStep}
-          />
+
+          {showControlsCalc && (
+            <ControlsCalc
+              expression={expression}
+              onExpressionChange={setExpression}
+              onCalculate={showSolution}
+              operatorsList={OPERATORS}
+            />
+          )}
         </View>
 
-        <View style={[styles.drawer, isWide ? styles.drawerWide : styles.drawerNarrow]}>
-          <Drawer
-            lines={lines}
-            onPress={showNextStep}
-          />
-        </View>
+        {showDrawer && (
+          <View style={[styles.drawer, isWide ? styles.drawerWide : styles.drawerNarrow]}>
+            <Drawer
+              lines={lines}
+              onPress={showNextStep}
+            />
+          </View>
+        )}
       </View>
 
       <View style={styles.progressBar}>

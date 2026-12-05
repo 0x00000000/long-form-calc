@@ -6,6 +6,7 @@ import { BUTTON_GAP, ELEMENT_HEIGHT } from "@/constants/theme";
 type Props = {
   onShowNextStep: () => void;
   onShowResult: () => void;
+  onClearSolution: () => void;
   currentStep: number;
   lastStep: number;
 };
@@ -30,9 +31,10 @@ const styles = StyleSheet.create({
   },
 });
 
-export function ControlsSteps({
+export function ControlsSolution({
   onShowNextStep,
   onShowResult,
+  onClearSolution,
   currentStep,
   lastStep,
 }: Props) {
@@ -45,6 +47,9 @@ export function ControlsSteps({
       </View>
       <View style={[styles.box, styles.cell]}>
         <AppButton title={t("showResult")} isActive={currentStep < lastStep} onPress={onShowResult} />
+      </View>
+      <View style={[styles.box, styles.cell]}>
+        <AppButton title={t("clearSolution")} isActive={lastStep !== 0} onPress={onClearSolution} />
       </View>
     </View>
   </View>;

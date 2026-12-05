@@ -2,9 +2,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { BUTTON_COLOR, BUTTON_RADIUS, ELEMENT_HEIGHT } from "@/constants/theme";
 
 type Props = {
-  operand1: string;
-  operand2: string;
-  operator: string;
+  expression: string;
 };
 
 const styles = StyleSheet.create({
@@ -29,15 +27,13 @@ const styles = StyleSheet.create({
 });
 
 export function DisplayBoard({
-  operand1,
-  operand2,
-  operator,
+  expression,
 }: Props) {
   return (
   <View style={styles.container}>
     <View style={styles.box}>
       <Text style={styles.text} numberOfLines={1} adjustsFontSizeToFit>
-        {operand1} {operator} {operand2}
+        {expression}
       </Text>
     </View>
   </View>

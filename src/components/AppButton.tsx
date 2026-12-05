@@ -3,7 +3,7 @@ import { BUTTON_COLOR, BUTTON_RADIUS } from "@/constants/theme";
 
 type Props = {
   title: string;
-  isActive: boolean;
+  isActive?: boolean;
   // Marks the current choice in a group, such as the selected operator.
   isSelected?: boolean;
   onPress: () => void;
@@ -43,7 +43,12 @@ const styles = StyleSheet.create({
   },
 });
 
-export function AppButton({ title, isActive, isSelected = false, onPress }: Props) {
+export function AppButton({
+  title,
+  isActive = true,
+  isSelected = false,
+  onPress,
+}: Props) {
   return (
     <Pressable
       accessibilityRole="button"

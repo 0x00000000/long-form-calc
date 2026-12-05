@@ -5,6 +5,8 @@ export const de = {
   operand1: "Operand 1",
   operand2: "Operand 2",
   nextStep: "Nächster Schritt",
-  showResult: "Ergebnis zeigen",
+  showResult: "Ergebnis anzeigen",
+  showSolution: "Lösung anzeigen",
+  clearSolution: "Lösung löschen",
   steps: "Schritte:",
 } satisfies Translations;

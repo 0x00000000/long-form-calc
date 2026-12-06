@@ -13,20 +13,20 @@ type Props = {
 };
 
 const styles = StyleSheet.create({
+  // Fills the space its parent gives it; the rows share it equally.
   container: {
+    flex: 1,
     width: "100%",
     padding: 10,
   },
-  mono: {
-     fontFamily: "RobotoMono_400Regular",
-     fontSize: 20,
-  },
   box: {
-    height: ELEMENT_HEIGHT,
     padding: 2,
     justifyContent: "center",
   },
+  // Grows to fill the keyboard's height, but never below ELEMENT_HEIGHT.
   row: {
+    flex: 1,
+    minHeight: ELEMENT_HEIGHT,
     flexDirection: "row",
     gap: BUTTON_GAP,
     marginTop: BUTTON_GAP,

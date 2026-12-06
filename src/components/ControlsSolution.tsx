@@ -1,7 +1,7 @@
 import { View, StyleSheet } from "react-native";
 import { AppButton } from "./AppButton";
 import { useTranslation } from "@/i18n";
-import { BUTTON_GAP, ELEMENT_HEIGHT } from "@/constants/theme";
+import { BUTTON_GAP, TWO_LINE_ELEMENT_HEIGHT } from "@/constants/theme";
 
 type Props = {
   onShowNextStep: () => void;
@@ -16,8 +16,9 @@ const styles = StyleSheet.create({
     width: "100%",
     padding: 10,
   },
+  // Tall enough for a title on two lines (e.g. "Ergebnis anzeigen").
   box: {
-    height: ELEMENT_HEIGHT,
+    height: TWO_LINE_ELEMENT_HEIGHT,
     padding: 2,
     justifyContent: "center",
   },
@@ -43,13 +44,13 @@ export function ControlsSolution({
   return <View style={styles.container}>
     <View style={styles.row}>
       <View style={[styles.box, styles.cell]}>
-        <AppButton title={t("nextStep")} isActive={currentStep < lastStep} onPress={onShowNextStep} />
+        <AppButton title={t("nextStep")} numberOfLines={2} isActive={currentStep < lastStep} onPress={onShowNextStep} />
       </View>
       <View style={[styles.box, styles.cell]}>
-        <AppButton title={t("showResult")} isActive={currentStep < lastStep} onPress={onShowResult} />
+        <AppButton title={t("showResult")} numberOfLines={2} isActive={currentStep < lastStep} onPress={onShowResult} />
       </View>
       <View style={[styles.box, styles.cell]}>
-        <AppButton title={t("clearSolution")} isActive={lastStep !== 0} onPress={onClearSolution} />
+        <AppButton title={t("clearSolution")} numberOfLines={2} isActive={lastStep !== 0} onPress={onClearSolution} />
       </View>
     </View>
   </View>;

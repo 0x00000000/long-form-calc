@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Keyboard, StyleSheet, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { ControlsCalc } from "@/components/ControlsCalc";
@@ -11,7 +11,6 @@ import { Drawer } from "@/components/Drawer";
 import { CalcMethod } from "@/models/calcMethod";
 import { OPERATORS, createCalcMethod } from "@/models/createCalcMethod";
 import { useIsHydrated } from "@/hooks/useIsHydrated";
-import { useTranslation } from "@/i18n";
 
 // Controls and Drawer sit side by side only in landscape and from this width
 // on (in dp, not pixels). In portrait, Drawer is always below Controls.
@@ -22,7 +21,7 @@ const styles = StyleSheet.create({
     flex: 1,
     width: "100%",
   },
-  // Holds Controls and Drawer, above the ProgressBar.
+  // Holds the controls column and the Drawer column (Drawer and ProgressBar).
   content: {
     flex: 1,
   },
@@ -31,6 +30,11 @@ const styles = StyleSheet.create({
   },
   narrow: {
     flexDirection: "column",
+  },
+  // While the keyboard (ControlsCalc) is shown, the controls column fills the
+  // rest of the screen so the keyboard can stretch to the bottom.
+  controls: {
+    flex: 1,
   },
   controlsWide: {
     flex: 1,
@@ -50,11 +54,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingBottom: 12,
   },
-  // Same side insets as the Drawer. The Drawer's bottom padding already
-  // makes the gap above.
+  // Under the Drawer, in the same column, so it takes the Drawer's insets.
   progressBar: {
-    paddingHorizontal: 12,
-    paddingBottom: 12,
+    marginTop: 12,
   },
 });
 
@@ -65,16 +67,14 @@ export default function Index() {
   const [currentStep, setCurrentStep] = useState(0);
   const [lastStep, setLastStep] = useState(0);
 
-  const [showControlsCalc, setShowControlsCalc] = useState(true);
-  const [showDrawer, setShowDrawer] = useState(true);
-  
   // The server doesn't know the window size, so the first web render uses the
   // narrow layout to match the server HTML and switches once hydrated.
   const isHydrated = useIsHydrated();
   const { width, height } = useWindowDimensions();
   const isWide = isHydrated && width > height && width >= WIDE_SCREEN_MIN_WIDTH;
 
-  const t = useTranslation();
+  const [showControlsCalc, setShowControlsCalc] = useState(true);
+  const [showDrawer, setShowDrawer] = useState(isWide);
 
   // The current calculation. It changes itself on nextStep() and lastStep(),
   // which React can't see, so it lives in a ref and show() copies what the
@@ -105,7 +105,8 @@ export default function Index() {
 
   const showSolution = (operand1: string, operand2: string, operator: string): void => {
     reinitCalculation(operand1, operand2, operator);
-    showDrawerAndControls(true);
+    const thereIsSolution: boolean = calcMethodRef.current.getProgressLastStep() !== 0;
+    showDrawerAndControls(thereIsSolution);
   };
 
   const clearSolution = (): void => {
@@ -123,10 +124,20 @@ export default function Index() {
     }
   };
 
+  // When the screen rotates (or the web page hydrates), isWide changes, so
+  // pick again what to show. This runs during render, as React recommends for
+  // state that follows a changed value, instead of in an effect. It reads
+  // lastStep (state), not calcMethodRef, which must not be read in render.
+  const [prevIsWide, setPrevIsWide] = useState(isWide);
+  if (prevIsWide !== isWide) {
+    setPrevIsWide(isWide);
+    showDrawerAndControls(lastStep !== 0);
+  }
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={[styles.content, isWide ? styles.wide : styles.narrow]}>
-        <View style={isWide && styles.controlsWide}>
+        <View style={[showControlsCalc && styles.controls, isWide && styles.controlsWide]}>
           <DisplayBoard
             expression={expression}
           />
@@ -155,15 +166,17 @@ export default function Index() {
               lines={lines}
               onPress={showNextStep}
             />
+
+            {lastStep !== 0 && (
+              <View style={styles.progressBar}>
+                <ProgressBar
+                  currentStep={currentStep}
+                  lastStep={lastStep}
+                />
+              </View>
+            )}
           </View>
         )}
-      </View>
-
-      <View style={styles.progressBar}>
-        <ProgressBar
-          currentStep={currentStep}
-          lastStep={lastStep}
-        />
       </View>
     </SafeAreaView>
   );

@@ -4,6 +4,9 @@
 // including the box padding around it.
 export const ELEMENT_HEIGHT = 48;
 
+// Height of a button whose title may wrap to two lines (ControlsSolution).
+export const TWO_LINE_ELEMENT_HEIGHT = 64;
+
 // Space between buttons, horizontally and between rows.
 export const BUTTON_GAP = 8;
 

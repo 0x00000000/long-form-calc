@@ -6,6 +6,9 @@ type Props = {
   isActive?: boolean;
   // Marks the current choice in a group, such as the selected operator.
   isSelected?: boolean;
+  // Lines the title may wrap to before it is shrunk to fit. The button must
+  // be tall enough for them (see TWO_LINE_ELEMENT_HEIGHT).
+  numberOfLines?: number;
   onPress: () => void;
 };
 
@@ -47,6 +50,7 @@ export function AppButton({
   title,
   isActive = true,
   isSelected = false,
+  numberOfLines = 1,
   onPress,
 }: Props) {
   return (
@@ -65,7 +69,7 @@ export function AppButton({
     >
       <Text
         style={[styles.buttonText, !isActive && styles.buttonTextInactive]}
-        numberOfLines={1}
+        numberOfLines={numberOfLines}
         adjustsFontSizeToFit
       >
         {title}

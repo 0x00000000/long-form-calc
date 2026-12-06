@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
 });
 
 export default function Index() {
-  const [expression, setExpression] = useState("");
+  const [expression, setExpression] = useState("0");
   const [lines, setLines] = useState<string[]>([]);
 
   const [currentStep, setCurrentStep] = useState(0);
@@ -140,6 +140,7 @@ export default function Index() {
           {showControlsCalc && (
             <ControlsCalc
               expression={expression}
+              expressionDefault="0"
               onExpressionChange={changeExpression}
               onCalculate={showSolution}
               operatorsList={OPERATORS}

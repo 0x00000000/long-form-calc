@@ -7,6 +7,7 @@ import { getExpandedExpression, splitExpression } from "@/models/expression";
 
 type Props = {
   expression: string;
+  expressionDefault: string;
   onExpressionChange: (value: string) => void;
   onCalculate: (operand1: string, operand2: string, operator: string) => void;
   operatorsList: string[];
@@ -45,6 +46,7 @@ const styles = StyleSheet.create({
 
 export function ControlsCalc({
   expression,
+  expressionDefault,
   onExpressionChange,
   onCalculate,
   operatorsList,
@@ -67,7 +69,7 @@ export function ControlsCalc({
   return <View style={styles.container}>
     <View style={[styles.row, styles.firstRow]}>
       <View style={[styles.box, styles.cell]}>
-        <AppButton title="AC" onPress={() => onExpressionChange("")} />
+        <AppButton title="AC" onPress={() => onExpressionChange(expressionDefault)} />
       </View>
       <View style={[styles.box, styles.cell]}>
         <AppButton title="<-" onPress={() => onExpressionChange(expression.slice(0, -1))} />

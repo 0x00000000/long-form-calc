@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet } from "react-native";
-import { BUTTON_COLOR, BUTTON_RADIUS, ELEMENT_HEIGHT } from "@/constants/theme";
+import { BUTTON_COLOR, BUTTON_RADIUS, ELEMENT_HEIGHT, COMPONENT_PADDING } from "@/constants/theme";
 import { useTranslation } from "@/i18n";
 
 type Props = {
@@ -8,6 +8,9 @@ type Props = {
 };
 
 const styles = StyleSheet.create({
+  container: {
+    padding: COMPONENT_PADDING,
+  },
   box: {
     height: ELEMENT_HEIGHT,
     borderWidth: 1,
@@ -27,10 +30,12 @@ export function ProgressBar({ currentStep, lastStep }: Props) {
   const t = useTranslation();
 
   return (
-    <View style={styles.box}>
-      <Text style={styles.text} numberOfLines={1} adjustsFontSizeToFit>
-        {t("steps")} {currentStep} / {lastStep}
-      </Text>
+    <View style={styles.container}>
+      <View style={styles.box}>
+        <Text style={styles.text} numberOfLines={1} adjustsFontSizeToFit>
+          {t("steps")} {currentStep} / {lastStep}
+        </Text>
+      </View>
     </View>
   );
 }

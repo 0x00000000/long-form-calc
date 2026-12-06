@@ -21,43 +21,25 @@ const styles = StyleSheet.create({
     flex: 1,
     width: "100%",
   },
-  // Holds the controls column and the Drawer column (Drawer and ProgressBar).
   content: {
     flex: 1,
   },
-  wide: {
+  contentWide: {
     flexDirection: "row",
   },
-  narrow: {
+  contentNarrow: {
     flexDirection: "column",
   },
-  // While the keyboard (ControlsCalc) is shown, the controls column fills the
-  // rest of the screen so the keyboard can stretch to the bottom.
   controls: {
     flex: 1,
   },
   controlsWide: {
-    flex: 1,
     maxWidth: 480,
   },
-  // Insets the Drawer border to line up with the Controls elements, which sit
-  // 12 from the edge (10 container padding + 2 box padding). The side facing
-  // Controls needs none: the Controls padding already makes that gap.
-  drawer: {
+  solution: {
     flex: 1,
   },
-  drawerWide: {
-    paddingVertical: 12,
-    paddingRight: 12,
-  },
-  drawerNarrow: {
-    paddingHorizontal: 12,
-    paddingBottom: 12,
-  },
-  // Under the Drawer, in the same column, so it takes the Drawer's insets.
-  progressBar: {
-    marginTop: 12,
-  },
+
 });
 
 export default function Index() {
@@ -109,6 +91,11 @@ export default function Index() {
     showDrawerAndControls(thereIsSolution);
   };
 
+  const changeExpression = (text: string): void => {
+    setExpression(text);
+    clearSolution();
+  }
+
   const clearSolution = (): void => {
     reinitCalculation("", "", "");
     showDrawerAndControls(false);
@@ -136,7 +123,7 @@ export default function Index() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={[styles.content, isWide ? styles.wide : styles.narrow]}>
+      <View style={[styles.content, isWide ? styles.contentWide : styles.contentNarrow]}>
         <View style={[showControlsCalc && styles.controls, isWide && styles.controlsWide]}>
           <DisplayBoard
             expression={expression}
@@ -153,7 +140,7 @@ export default function Index() {
           {showControlsCalc && (
             <ControlsCalc
               expression={expression}
-              onExpressionChange={setExpression}
+              onExpressionChange={changeExpression}
               onCalculate={showSolution}
               operatorsList={OPERATORS}
             />
@@ -161,19 +148,18 @@ export default function Index() {
         </View>
 
         {showDrawer && (
-          <View style={[styles.drawer, isWide ? styles.drawerWide : styles.drawerNarrow]}>
+          <View style={styles.solution}>
             <Drawer
               lines={lines}
               onPress={showNextStep}
+              isWide={isWide}
             />
 
             {lastStep !== 0 && (
-              <View style={styles.progressBar}>
-                <ProgressBar
-                  currentStep={currentStep}
-                  lastStep={lastStep}
-                />
-              </View>
+              <ProgressBar
+                currentStep={currentStep}
+                lastStep={lastStep}
+              />
             )}
           </View>
         )}

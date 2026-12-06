@@ -2,7 +2,7 @@ import { View, StyleSheet } from "react-native";
 import { AppButton } from "./AppButton";
 import { AppButtonEmpty } from "./AppButtonEmpty";
 import { useTranslation } from "@/i18n";
-import { BUTTON_GAP, ELEMENT_HEIGHT } from "@/constants/theme";
+import { BUTTON_GAP, MIN_BUTTON_HEIGHT, COMPONENT_PADDING } from "@/constants/theme";
 import { getExpandedExpression, splitExpression } from "@/models/expression";
 
 type Props = {
@@ -13,23 +13,24 @@ type Props = {
 };
 
 const styles = StyleSheet.create({
-  // Fills the space its parent gives it; the rows share it equally.
   container: {
     flex: 1,
     width: "100%",
-    padding: 10,
+    padding: COMPONENT_PADDING,
   },
   box: {
-    padding: 2,
     justifyContent: "center",
   },
   // Grows to fill the keyboard's height, but never below ELEMENT_HEIGHT.
   row: {
     flex: 1,
-    minHeight: ELEMENT_HEIGHT,
+    minHeight: MIN_BUTTON_HEIGHT,
     flexDirection: "row",
     gap: BUTTON_GAP,
     marginTop: BUTTON_GAP,
+  },
+  firstRow: {
+    marginTop: 0,
   },
   cell: {
     flex: 1,
@@ -64,7 +65,7 @@ export function ControlsCalc({
   };
 
   return <View style={styles.container}>
-    <View style={styles.row}>
+    <View style={[styles.row, styles.firstRow]}>
       <View style={[styles.box, styles.cell]}>
         <AppButton title="AC" onPress={() => onExpressionChange("")} />
       </View>

@@ -36,6 +36,13 @@
       ],
       "expo-font",
       [
+        "expo-navigation-bar",
+        {
+          "style": "dark",
+          "enforceContrast": false
+        }
+      ],
+      [
         "expo-localization",
         {
           "supportedLocales": ["en", "de", "fr", "ru", "uk"]

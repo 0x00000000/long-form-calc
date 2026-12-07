@@ -7,7 +7,7 @@ type Props = {
   // Marks the current choice in a group, such as the selected operator.
   isSelected?: boolean;
   // Lines the title may wrap to before it is shrunk to fit. The button must
-  // be tall enough for them (see TWO_LINE_ELEMENT_HEIGHT).
+  // be tall enough for them (see LARGE_ELEMENT_HEIGHT).
   numberOfLines?: number;
   onPress: () => void;
 };

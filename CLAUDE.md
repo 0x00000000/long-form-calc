@@ -19,7 +19,6 @@ Expo SDK 58 app (React Native 0.88, React 19.3, TypeScript strict): a calculator
 - **Spaces in lines:** the models pad lines with plain spaces and the tests expect them. `Drawer` turns them into non-breaking spaces when rendering, because web collapses leading spaces. Don't put non-breaking spaces in the models.
 - **i18n:** never hardcode UI text in components. Model lines are not translated. To add a language, add a file in `src/i18n/` (`satisfies Translations`), add it to `LANGUAGES` in `src/i18n/index.ts` and to `supportedLocales` of the `expo-localization` plugin in `app.json`.
 - **Light theme only:** `app.json` has `"userInterfaceStyle": "light"`, and `_layout.tsx` renders `<StatusBar style="dark" />` and `<NavigationBar style="dark" />`. The `expo-navigation-bar` plugin sets `"style": "dark"` and `"enforceContrast": false`. `"dark"` means dark buttons: the package's `NavigationBarStyle` doc comment says the opposite, but it is wrong. Changing `app.json` needs a new native build.
-- **`example/`** holds the template's starter code (gitignored). Reference only, don't import from it.
 
 ## Commands
 

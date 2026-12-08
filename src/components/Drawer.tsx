@@ -4,7 +4,6 @@ import { BUTTON_COLOR, BUTTON_RADIUS, COMPONENT_PADDING, PADDING_INNER_CONTENT }
 type Props = {
   lines: string[];
   onPress: () => void;
-  isWide: boolean;
 };
 
 const styles = StyleSheet.create({
@@ -42,7 +41,6 @@ const styles = StyleSheet.create({
 export function Drawer({
   lines,
   onPress,
-  isWide,
 }: Props) {
   // flexGrow lets the Pressable fill the whole box, so a tap anywhere in it,
   // not only on the lines, calls onPress. A scroll gesture cancels the press.

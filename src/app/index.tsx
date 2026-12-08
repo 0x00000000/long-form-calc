@@ -144,6 +144,7 @@ export default function Index() {
               onExpressionChange={changeExpression}
               onCalculate={showSolution}
               operatorsList={OPERATORS}
+              isWide={isWide}
             />
           )}
         </View>
@@ -153,7 +154,6 @@ export default function Index() {
             <Drawer
               lines={lines}
               onPress={showNextStep}
-              isWide={isWide}
             />
 
             {lastStep !== 0 && (

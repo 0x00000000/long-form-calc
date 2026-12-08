@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet } from "react-native";
-import { BUTTON_COLOR, BUTTON_RADIUS, LARGE_ELEMENT_HEIGHT, COMPONENT_PADDING, PADDING_INNER_CONTENT } from "@/constants/theme";
+import { BUTTON_COLOR, BUTTON_RADIUS, ELEMENT_HEIGHT_LARGE, COMPONENT_PADDING, PADDING_INNER_CONTENT } from "@/constants/theme";
 
 type Props = {
   expression: string;
@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
   },
 
   box: {
-    height: LARGE_ELEMENT_HEIGHT,
+    height: ELEMENT_HEIGHT_LARGE,
     borderWidth: 2,
     borderRadius: BUTTON_RADIUS,
     borderColor: BUTTON_COLOR,

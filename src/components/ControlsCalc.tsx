@@ -2,7 +2,7 @@ import { View, StyleSheet } from "react-native";
 import { AppButton } from "./AppButton";
 import { AppButtonEmpty } from "./AppButtonEmpty";
 import { useTranslation } from "@/i18n";
-import { BUTTON_GAP, MIN_BUTTON_HEIGHT, COMPONENT_PADDING } from "@/constants/theme";
+import { BUTTON_GAP, BUTTON_GAP_LARGE, MIN_BUTTON_HEIGHT, COMPONENT_PADDING } from "@/constants/theme";
 import { getExpandedExpression, splitExpression } from "@/models/expression";
 
 type Props = {
@@ -11,6 +11,7 @@ type Props = {
   onExpressionChange: (value: string) => void;
   onCalculate: (operand1: string, operand2: string, operator: string) => void;
   operatorsList: string[];
+  isWide: boolean;
 };
 
 const styles = StyleSheet.create({
@@ -22,13 +23,17 @@ const styles = StyleSheet.create({
   box: {
     justifyContent: "center",
   },
-  // Grows to fill the keyboard's height, but never below ELEMENT_HEIGHT.
+  // Grows to fill the keyboard's height, but never below MIN_BUTTON_HEIGHT.
   row: {
     flex: 1,
     minHeight: MIN_BUTTON_HEIGHT,
     flexDirection: "row",
     gap: BUTTON_GAP,
     marginTop: BUTTON_GAP,
+  },
+  rowLargeGap: {
+    gap: BUTTON_GAP_LARGE,
+    marginTop: BUTTON_GAP_LARGE,
   },
   firstRow: {
     marginTop: 0,
@@ -50,6 +55,7 @@ export function ControlsCalc({
   onExpressionChange,
   onCalculate,
   operatorsList,
+  isWide,
 }: Props) {
   const t = useTranslation();
 
@@ -67,7 +73,7 @@ export function ControlsCalc({
   };
 
   return <View style={styles.container}>
-    <View style={[styles.row, styles.firstRow]}>
+    <View style={[styles.row, ! isWide && styles.rowLargeGap, styles.firstRow]}>
       <View style={[styles.box, styles.cell]}>
         <AppButton title="AC" onPress={() => onExpressionChange(expressionDefault)} />
       </View>
@@ -75,10 +81,10 @@ export function ControlsCalc({
         <AppButton title="<-" onPress={() => onExpressionChange(expression.slice(0, -1))} />
       </View>
       <View style={[styles.box, styles.doubleCell]}>
-        <AppButton title={t("showSolution")} onPress={() => calculate(expression)} />
+        <AppButton title={t("showSolution")} numberOfLines={2} onPress={() => calculate(expression)} />
       </View>
     </View>
-    <View style={styles.row}>
+    <View style={[styles.row, ! isWide && styles.rowLargeGap]}>
       <View style={[styles.box, styles.cell]}>
         <AppButton title="7" onPress={() => addDigit(onExpressionChange, expression, "7")} />
       </View>
@@ -92,7 +98,7 @@ export function ControlsCalc({
         <AppButton title={operatorsList[0]} onPress={() => addDigit(onExpressionChange, expression, operatorsList[0])} />
       </View>
     </View>
-    <View style={styles.row}>
+    <View style={[styles.row, ! isWide && styles.rowLargeGap]}>
       <View style={[styles.box, styles.cell]}>
         <AppButton title="4" onPress={() => addDigit(onExpressionChange, expression, "4")} />
       </View>
@@ -106,7 +112,7 @@ export function ControlsCalc({
         <AppButton title={operatorsList[1]} onPress={() => addDigit(onExpressionChange, expression, operatorsList[1])} />
       </View>
     </View>
-    <View style={styles.row}>
+    <View style={[styles.row, ! isWide && styles.rowLargeGap]}>
       <View style={[styles.box, styles.cell]}>
         <AppButton title="1" onPress={() => addDigit(onExpressionChange, expression, "1")} />
       </View>
@@ -120,7 +126,7 @@ export function ControlsCalc({
         <AppButton title={operatorsList[2]} onPress={() => addDigit(onExpressionChange, expression, operatorsList[2])} />
       </View>
     </View>
-    <View style={styles.row}>
+    <View style={[styles.row, ! isWide && styles.rowLargeGap]}>
       <View style={[styles.box, styles.cell]}>
         <AppButtonEmpty />
       </View>

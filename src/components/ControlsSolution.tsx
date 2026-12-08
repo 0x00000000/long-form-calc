@@ -1,7 +1,7 @@
 import { View, StyleSheet } from "react-native";
 import { AppButton } from "./AppButton";
 import { useTranslation } from "@/i18n";
-import { BUTTON_GAP, LARGE_ELEMENT_HEIGHT, COMPONENT_PADDING } from "@/constants/theme";
+import { BUTTON_GAP, ELEMENT_HEIGHT_LARGE, COMPONENT_PADDING } from "@/constants/theme";
 
 type Props = {
   onShowNextStep: () => void;
@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
   },
   // Tall enough for a title on two lines (e.g. "Ergebnis anzeigen").
   box: {
-    height: LARGE_ELEMENT_HEIGHT,
+    height: ELEMENT_HEIGHT_LARGE,
     justifyContent: "center",
   },
   row: {

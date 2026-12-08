@@ -28,7 +28,6 @@ const styles = StyleSheet.create({
 
 export function DisplayBoard({
   expression,
-  isWide,
 }: Props) {
   return (
   <View style={styles.container}>

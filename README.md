@@ -7,11 +7,11 @@ Built with [Expo](https://expo.dev) and React Native. It runs on Android, iOS an
 ## Screenshots
 
 <p align="center">
-  <img src="screens/long-form-calc-1.jpg" alt="Keypad with the expression 85647/958" width="250">
+  <img src="docs/screenshots/redmi-note-9-pro-1.jpg" alt="Keypad with the expression 85647/958" width="250">
   &nbsp;
-  <img src="screens/long-form-calc-2.jpg" alt="Long division 85647 / 958 = 89 R 385, solved step by step" width="250">
+  <img src="docs/screenshots/redmi-note-9-pro-2.jpg" alt="Long division 85647 / 958 = 89 R 385, solved step by step" width="250">
   &nbsp;
-  <img src="screens/long-form-calc-3.jpg" alt="Column multiplication 958 * 235, step 18 of 25" width="250">
+  <img src="docs/screenshots/redmi-note-9-pro-3.jpg" alt="Column multiplication 958 * 235, step 18 of 25" width="250">
 </p>
 
 ## Features
@@ -62,7 +62,7 @@ src/
   i18n/         translations
   constants/    theme: sizes and colors
 __tests__/      unit tests for src/models
-screens/        screenshots
+docs/           screenshots
 ```
 
 ## Tech stack

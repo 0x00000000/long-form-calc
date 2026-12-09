@@ -29,7 +29,8 @@ npm start                # expo start (dev server)
 npm run android          # expo run:android (local native build)
 npm run ios              # expo run:ios (local native build)
 npm run web              # expo start --web
-npx expo export -p web   # web build into dist/
+npm run build:web        # expo export -p web (web build into dist/)
+npm run build:android    # clean prebuild + gradlew assembleRelease (needs JAVA_HOME)
 npx expo lint            # lint
 npx tsc --noEmit         # typecheck
 npm test                 # Jest unit tests

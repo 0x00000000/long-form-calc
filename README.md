@@ -47,10 +47,18 @@ npx tsc --noEmit   # typecheck
 ### Web build
 
 ```bash
-npx expo export -p web
+npm run build:web
 ```
 
 The build goes to `dist/`. It is set up to be served from the `/long-form-calc` sub-path (`experiments.baseUrl` in `app.json`).
+
+### Android build
+
+```bash
+npm run build:android
+```
+
+It regenerates `android/` and builds a release APK into `android/app/build/outputs/apk/release/`. Gradle needs a JDK: set `JAVA_HOME` first if it isn't set (for example to Android Studio's bundled JBR).
 
 ## Project structure
 
